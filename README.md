@@ -1,0 +1,2 @@
+# woocheol
+ai학습
