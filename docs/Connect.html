@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>루프 AI 연결 설정</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap">
+<style>
+body{margin:0;-webkit-font-smoothing:antialiased}
+a{color:#B4BCC8;text-underline-offset:3px}a:hover{color:#F2F4F7}
+button{font:inherit;cursor:pointer;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #F2F4F7;outline-offset:2px}
+.nv{transition:background-color .12s}
+.nv:hover{background-color:#1B2029}
+.bt{transition:filter .12s}
+.bt:hover{filter:brightness(1.2)}
+.bt:active{filter:brightness(.92)}
+.sw{appearance:none;-webkit-appearance:none;flex:0 0 auto;box-sizing:border-box;width:40px;height:24px;margin:0;border-radius:999px;border:1px solid #5A6576;background:#1B2029 radial-gradient(circle at 11px 50%,#B4BCC8 0 7px,transparent 7.5px) no-repeat;cursor:pointer;transition:background-color .12s,border-color .12s}
+.sw:checked{border-color:#F2F4F7;background:#F2F4F7 radial-gradient(circle at 27px 50%,#0F1115 0 7px,transparent 7.5px) no-repeat}
+.sw:hover{border-color:#B4BCC8}
+.sw:checked:hover{border-color:#F2F4F7}
+@keyframes lp{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div id="dc-root"><div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #0F1115; color: #F2F4F7; font-family: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 15px; line-height: 24px; font-variant-numeric: tabular-nums">
+<nav aria-label="루프 AI 메뉴" style="flex: 1 1 232px; box-sizing: border-box; padding: 24px 20px; display: flex; flex-direction: column; gap: 24px; background: #12151B; border-right: 1px solid #2A313D">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F4F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"></path><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><path d="M7 22l-4-4 4-4"></path><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+<b style="font-size: 18px">루프 AI</b>
+</div>
+<a class="nv" href="NewLoop.html" style="box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #5A6576; color: #F2F4F7; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg><span>새 루프 만들기</span></a>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<a class="nv" href="App.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M7 5l11 7-11 7z"></path></svg><span>루프 실행</span></a>
+<a class="nv" href="Schedule.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18"></path><path d="M8 3v4"></path><path d="M16 3v4"></path></svg><span>요일·시간 예약</span></a>
+<a class="nv" href="History.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span>실행 기록</span></a>
+<a class="nv" href="Alerts.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span>알림 설정</span></a>
+<a href="Connect.html" aria-current="page" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #38414F; background: #1B2029; color: #F2F4F7; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2F4F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg><span>연결 설정</span></a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="padding: 0 12px 4px; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; letter-spacing: 0.08em; color: #98A2B1">루프</div>
+<a class="nv" href="App.html" style="box-sizing: border-box; min-height: 56px; padding: 8px 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F2F4F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto; animation: lp 1.6s ease-in-out infinite"><circle cx="12" cy="12" r="5" fill="#F2F4F7"></circle></svg><span style="min-width: 0; display: flex; flex-direction: column"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">비밀번호 찾기 추가</span><span style="font-size: 13px; line-height: 18px; color: #98A2B1">라운드 2 진행 중</span></span></a>
+<a class="nv" href="App.html" style="box-sizing: border-box; min-height: 56px; padding: 8px 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span style="min-width: 0; display: flex; flex-direction: column"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">결제 오류 문구 정리</span><span style="font-size: 13px; line-height: 18px; color: #98A2B1">통과 · 라운드 1</span></span></a>
+<a class="nv" href="App.html" style="box-sizing: border-box; min-height: 56px; padding: 8px 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span style="min-width: 0; display: flex; flex-direction: column"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">검색 속도 개선</span><span style="font-size: 13px; line-height: 18px; color: #98A2B1">통과 · 라운드 3</span></span></a>
+</div>
+<div style="margin-top: auto; padding: 16px 12px 0; border-top: 1px solid #2A313D; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 20px; color: #B4BCC8">
+<div style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; letter-spacing: 0.08em; color: #98A2B1">T3 CODE 프로젝트</div>
+<div style="color: #F2F4F7">[프로젝트 이름]</div>
+<div style="display: flex; align-items: center; gap: 8px"><b style="flex: 0 0 auto; width: 20px; height: 20px; border-radius: 6px; background: #2A2118; color: #FFB07A; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px">1</b><span aria-live="polite" style="color: #B4BCC8; font-weight: 400">Claude 스레드 연결됨</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><b style="flex: 0 0 auto; width: 20px; height: 20px; border-radius: 6px; background: #172033; color: #6C9BFF; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px">2</b><span aria-live="polite" style="color: #B4BCC8; font-weight: 400">Codex 스레드 연결됨</span></div>
+</div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 28px; border-bottom: 1px solid #2A313D">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<div style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; letter-spacing: 0.08em; color: #98A2B1">T3 CODE · [프로젝트 이름]</div>
+<h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">연결 설정</h1>
+</div>
+<span aria-live="polite" style="display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; border: 1px solid #38414F; background: transparent; font-size: 13px; line-height: 20px; font-weight: 600; color: #E3E7EC"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>두 스레드 모두 연결됨</span></span>
+</header>
+<div style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px">
+<section aria-labelledby="cn-project" style="box-sizing: border-box; padding: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; background: #151920; border: 1px solid #2A313D; border-radius: 16px">
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<h2 id="cn-project" style="margin: 0; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; color: #98A2B1">T3 CODE 프로젝트</h2>
+<b style="font-size: 18px; line-height: 28px">[프로젝트 이름]</b>
+<span style="font-size: 13px; line-height: 20px; color: #B4BCC8">폴더 <span style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; color: #E3E7EC">[프로젝트 폴더 경로]</span> · 스레드 2개를 이 프로젝트에서 씁니다</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+<span aria-live="polite" style="font-size: 13px; line-height: 20px; color: #B4BCC8">마지막 확인 12월 11일 금 14:36</span>
+<button class="nv" type="button" data-dc-click="0" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #5A6576; color: #F2F4F7; font-weight: 600; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg><span>모두 다시 확인</span></button>
+</div>
+</section>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 20px; align-items: stretch">
+
+<section aria-label="Claude 스레드" style="box-sizing: border-box; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px; background: #151920; border: 1px solid #2A313D; border-radius: 16px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px; min-width: 0">
+<b aria-hidden="true" style="flex: 0 0 auto; width: 32px; height: 32px; border-radius: 8px; background: #2A2118; color: #FFB07A; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 15px">1</b>
+<div style="min-width: 0; display: flex; flex-direction: column"><h2 style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 700">Claude 스레드</h2><span style="font-size: 13px; line-height: 18px; color: #B4BCC8">1번 · 만들기</span></div>
+</div>
+<span aria-live="polite" style="flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 10px; border-radius: 999px; border: 1px solid #38414F; background: transparent; font-size: 13px; line-height: 20px; font-weight: 600; white-space: nowrap; color: #E3E7EC"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>연결됨</span></span>
+</div>
+<div style="padding: 4px 14px; border-radius: 8px; background: #0F1115; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px"><span style="flex: 0 0 auto; font-size: 13px; color: #98A2B1">스레드</span><span style="min-width: 0; text-align: right; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 14px; color: #E3E7EC">[Claude 스레드 이름]</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; border-top: 1px solid #2A313D"><span style="flex: 0 0 auto; font-size: 13px; color: #98A2B1">하는 일</span><span style="min-width: 0; text-align: right; font-size: 14px; color: #E3E7EC">목표를 받아 만들고, 되돌아오면 고칩니다</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; border-top: 1px solid #2A313D"><span style="flex: 0 0 auto; font-size: 13px; color: #98A2B1">마지막 응답</span><span aria-live="polite" style="min-width: 0; text-align: right; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 14px; color: #E3E7EC">12월 11일 금 14:27</span></div>
+</div>
+<div aria-live="polite" style="font-size: 13px; line-height: 20px; color: #B4BCC8">루프가 돌면 이 스레드로 목표와 고칠 점을 보냅니다.</div>
+<button class="bt" type="button" data-dc-click="1" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #5A6576; background: transparent; color: #F2F4F7; font-weight: 600">연결 끊기</button>
+</section>
+
+<section aria-label="Codex 스레드" style="box-sizing: border-box; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px; background: #151920; border: 1px solid #2A313D; border-radius: 16px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px; min-width: 0">
+<b aria-hidden="true" style="flex: 0 0 auto; width: 32px; height: 32px; border-radius: 8px; background: #172033; color: #6C9BFF; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 15px">2</b>
+<div style="min-width: 0; display: flex; flex-direction: column"><h2 style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 700">Codex 스레드</h2><span style="font-size: 13px; line-height: 18px; color: #B4BCC8">2번 · 검토하기</span></div>
+</div>
+<span aria-live="polite" style="flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 10px; border-radius: 999px; border: 1px solid #38414F; background: transparent; font-size: 13px; line-height: 20px; font-weight: 600; white-space: nowrap; color: #E3E7EC"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span>연결됨</span></span>
+</div>
+<div style="padding: 4px 14px; border-radius: 8px; background: #0F1115; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px"><span style="flex: 0 0 auto; font-size: 13px; color: #98A2B1">스레드</span><span style="min-width: 0; text-align: right; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 14px; color: #E3E7EC">[Codex 스레드 이름]</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; border-top: 1px solid #2A313D"><span style="flex: 0 0 auto; font-size: 13px; color: #98A2B1">하는 일</span><span style="min-width: 0; text-align: right; font-size: 14px; color: #E3E7EC">만든 것을 검토하고 통과인지 판정합니다</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; border-top: 1px solid #2A313D"><span style="flex: 0 0 auto; font-size: 13px; color: #98A2B1">마지막 응답</span><span aria-live="polite" style="min-width: 0; text-align: right; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 14px; color: #E3E7EC">12월 11일 금 14:36</span></div>
+</div>
+<div aria-live="polite" style="font-size: 13px; line-height: 20px; color: #B4BCC8">루프가 돌면 이 스레드로 만든 것과 통과 조건을 보냅니다.</div>
+<button class="bt" type="button" data-dc-click="2" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid #5A6576; background: transparent; color: #F2F4F7; font-weight: 600">연결 끊기</button>
+</section>
+
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 20px; align-items: stretch">
+<section aria-labelledby="cn-lost" style="box-sizing: border-box; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: #151920; border: 1px solid #2A313D; border-radius: 16px">
+<h2 id="cn-lost" style="margin: 0; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: 0.06em; color: #98A2B1">연결이 끊기면</h2>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span id="cn-retry">자동으로 다시 연결해 보기</span>
+<div role="group" aria-labelledby="cn-retry" style="display: flex; align-items: center; gap: 8px">
+<button class="bt" type="button" aria-label="다시 연결해 보는 횟수 줄이기" data-dc-click="3" style="width: 44px; height: 44px; padding: 0; border-radius: 10px; border: 1px solid #38414F; background: #1B2029; color: #F2F4F7; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"></path></svg></button>
+<b aria-live="polite" style="min-width: 36px; text-align: center; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 16px">2번</b>
+<button class="bt" type="button" aria-label="다시 연결해 보는 횟수 늘리기" data-dc-click="4" style="width: 44px; height: 44px; padding: 0; border-radius: 10px; border: 1px solid #38414F; background: #1B2029; color: #F2F4F7; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12"></path><path d="M6 12h12"></path></svg></button>
+</div>
+</div>
+<div aria-live="polite" style="font-size: 13px; line-height: 20px; color: #B4BCC8">끊기면 2번 다시 연결해 보고, 그래도 안 되면 루프를 멈춥니다.</div>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding-top: 4px; border-top: 1px solid #2A313D; cursor: pointer"><span>끊기면 알림 보내기</span><input class="sw" type="checkbox" checked data-dc-change="5"></label>
+<div style="display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: auto">
+<a href="Error.html" style="display: flex; align-items: center; gap: 4px; min-height: 44px"><span>오류가 났을 때 화면 보기</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M9 6l6 6-6 6"></path></svg></a>
+<a href="Alerts.html" style="display: flex; align-items: center; gap: 4px; min-height: 44px"><span>알림 받을 곳 바꾸기</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M9 6l6 6-6 6"></path></svg></a>
+</div>
+</section>
+<section aria-labelledby="cn-log" style="box-sizing: border-box; min-width: 0; padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 4px; background: #151920; border: 1px solid #2A313D; border-radius: 16px">
+<h2 id="cn-log" style="margin: 0 0 4px; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: 0.06em; color: #98A2B1">연결 기록</h2>
+<div role="list" aria-live="polite" style="display: flex; flex-direction: column">
+
+<div role="listitem" style="display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid transparent"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto; margin-top: 2px; color: #98A2B1"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span style="min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="line-height: 22px; color: #D5DAE2">2번 Codex 다시 연결됨</span><span style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; color: #98A2B1">12월 11일 금 14:36</span></span></div>
+
+<div role="listitem" style="display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid #2A313D"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto; margin-top: 2px; color: #FF9B8F"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"></path></svg><span style="min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="line-height: 22px; color: #F2F4F7">2번 Codex 연결 끊김 · 자동으로 2번 다시 연결해 봄</span><span style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; color: #98A2B1">12월 11일 금 14:32</span></span></div>
+
+<div role="listitem" style="display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid #2A313D"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto; margin-top: 2px; color: #FF9B8F"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"></path></svg><span style="min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="line-height: 22px; color: #F2F4F7">2번 Codex 연결 끊김 · 다시 연결하지 못해 루프가 멈춤</span><span style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; color: #98A2B1">12월 9일 수 09:12</span></span></div>
+
+<div role="listitem" style="display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid #2A313D"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto; margin-top: 2px; color: #98A2B1"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span style="min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="line-height: 22px; color: #D5DAE2">1번 Claude와 2번 Codex 처음 연결됨</span><span style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; color: #98A2B1">12월 5일 토 09:58</span></span></div>
+
+</div>
+</section>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 20px; color: #B4BCC8">누가 1번이고 2번인지는 <a href="NewLoop.html">새 루프 만들기</a>에서 루프마다 정합니다.</p>
+</div>
+</main>
+</div></div>
+<script type="text/plain" id="dc-template"><div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #0F1115; color: #F2F4F7; font-family: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 15px; line-height: 24px; font-variant-numeric: tabular-nums">
+<nav aria-label="루프 AI 메뉴" style="flex: 1 1 232px; box-sizing: border-box; padding: 24px 20px; display: flex; flex-direction: column; gap: 24px; background: #12151B; border-right: 1px solid #2A313D">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F4F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"></path><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><path d="M7 22l-4-4 4-4"></path><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+<b style="font-size: 18px">루프 AI</b>
+</div>
+<a class="nv" href="NewLoop.html" style="box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #5A6576; color: #F2F4F7; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg><span>새 루프 만들기</span></a>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<a class="nv" href="App.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M7 5l11 7-11 7z"></path></svg><span>루프 실행</span></a>
+<a class="nv" href="Schedule.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18"></path><path d="M8 3v4"></path><path d="M16 3v4"></path></svg><span>요일·시간 예약</span></a>
+<a class="nv" href="History.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span>실행 기록</span></a>
+<a class="nv" href="Alerts.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span>알림 설정</span></a>
+<a href="Connect.html" aria-current="page" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #38414F; background: #1B2029; color: #F2F4F7; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2F4F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg><span>연결 설정</span></a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="padding: 0 12px 4px; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; letter-spacing: 0.08em; color: #98A2B1">루프</div>
+<a class="nv" href="App.html" style="box-sizing: border-box; min-height: 56px; padding: 8px 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F2F4F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto; animation: lp 1.6s ease-in-out infinite"><circle cx="12" cy="12" r="5" fill="#F2F4F7"></circle></svg><span style="min-width: 0; display: flex; flex-direction: column"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">비밀번호 찾기 추가</span><span style="font-size: 13px; line-height: 18px; color: #98A2B1">라운드 2 진행 중</span></span></a>
+<a class="nv" href="App.html" style="box-sizing: border-box; min-height: 56px; padding: 8px 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span style="min-width: 0; display: flex; flex-direction: column"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">결제 오류 문구 정리</span><span style="font-size: 13px; line-height: 18px; color: #98A2B1">통과 · 라운드 1</span></span></a>
+<a class="nv" href="App.html" style="box-sizing: border-box; min-height: 56px; padding: 8px 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span style="min-width: 0; display: flex; flex-direction: column"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">검색 속도 개선</span><span style="font-size: 13px; line-height: 18px; color: #98A2B1">통과 · 라운드 3</span></span></a>
+</div>
+<div style="margin-top: auto; padding: 16px 12px 0; border-top: 1px solid #2A313D; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 20px; color: #B4BCC8">
+<div style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; letter-spacing: 0.08em; color: #98A2B1">T3 CODE 프로젝트</div>
+<div style="color: #F2F4F7">[프로젝트 이름]</div>
+<div style="display: flex; align-items: center; gap: 8px"><b style="flex: 0 0 auto; width: 20px; height: 20px; border-radius: 6px; background: #2A2118; color: #FFB07A; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px">1</b><span aria-live="polite" style="color: {{ link1.fg }}; font-weight: {{ link1.weight }}">{{ link1.text }}</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><b style="flex: 0 0 auto; width: 20px; height: 20px; border-radius: 6px; background: #172033; color: #6C9BFF; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px">2</b><span aria-live="polite" style="color: {{ link2.fg }}; font-weight: {{ link2.weight }}">{{ link2.text }}</span></div>
+</div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 28px; border-bottom: 1px solid #2A313D">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<div style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; letter-spacing: 0.08em; color: #98A2B1">T3 CODE · [프로젝트 이름]</div>
+<h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">연결 설정</h1>
+</div>
+<span aria-live="polite" style="display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; border: 1px solid {{ chip.line }}; background: {{ chip.bg }}; font-size: 13px; line-height: 20px; font-weight: 600; color: {{ chip.fg }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="{{ chip.icon }}"></path></svg><span>{{ chip.text }}</span></span>
+</header>
+<div style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px">
+<section aria-labelledby="cn-project" style="box-sizing: border-box; padding: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; background: #151920; border: 1px solid #2A313D; border-radius: 16px">
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<h2 id="cn-project" style="margin: 0; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; color: #98A2B1">T3 CODE 프로젝트</h2>
+<b style="font-size: 18px; line-height: 28px">[프로젝트 이름]</b>
+<span style="font-size: 13px; line-height: 20px; color: #B4BCC8">폴더 <span style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; color: #E3E7EC">[프로젝트 폴더 경로]</span> · 스레드 2개를 이 프로젝트에서 씁니다</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+<span aria-live="polite" style="font-size: 13px; line-height: 20px; color: #B4BCC8">{{ checkText }}</span>
+<button class="nv" type="button" onClick="{{ check }}" style="min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #5A6576; color: #F2F4F7; font-weight: 600; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M20 11a8 8 0 1 0-2.3 5.7"></path><path d="M20 4v7h-7"></path></svg><span>모두 다시 확인</span></button>
+</div>
+</section>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 20px; align-items: stretch">
+<sc-for list="{{ agents }}" as="a" hint-placeholder-count="2">
+<section aria-label="{{ a.name }}" style="box-sizing: border-box; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px; background: #151920; border: 1px solid {{ a.line }}; border-radius: 16px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px; min-width: 0">
+<b aria-hidden="true" style="flex: 0 0 auto; width: 32px; height: 32px; border-radius: 8px; background: {{ a.badgeBg }}; color: {{ a.badgeFg }}; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 15px">{{ a.num }}</b>
+<div style="min-width: 0; display: flex; flex-direction: column"><h2 style="margin: 0; font-size: 18px; line-height: 26px; font-weight: 700">{{ a.name }}</h2><span style="font-size: 13px; line-height: 18px; color: #B4BCC8">{{ a.role }}</span></div>
+</div>
+<span aria-live="polite" style="flex: 0 0 auto; display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 10px; border-radius: 999px; border: 1px solid {{ a.pillLine }}; background: {{ a.pillBg }}; font-size: 13px; line-height: 20px; font-weight: 600; white-space: nowrap; color: {{ a.pillFg }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="{{ a.icon }}"></path></svg><span>{{ a.status }}</span></span>
+</div>
+<div style="padding: 4px 14px; border-radius: 8px; background: #0F1115; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px"><span style="flex: 0 0 auto; font-size: 13px; color: #98A2B1">스레드</span><span style="min-width: 0; text-align: right; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 14px; color: #E3E7EC">{{ a.thread }}</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; border-top: 1px solid #2A313D"><span style="flex: 0 0 auto; font-size: 13px; color: #98A2B1">하는 일</span><span style="min-width: 0; text-align: right; font-size: 14px; color: #E3E7EC">{{ a.job }}</span></div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 40px; border-top: 1px solid #2A313D"><span style="flex: 0 0 auto; font-size: 13px; color: #98A2B1">마지막 응답</span><span aria-live="polite" style="min-width: 0; text-align: right; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 14px; color: {{ a.lastFg }}">{{ a.last }}</span></div>
+</div>
+<div aria-live="polite" style="font-size: 13px; line-height: 20px; color: #B4BCC8">{{ a.note }}</div>
+<button class="bt" type="button" onClick="{{ a.toggle }}" style="align-self: flex-start; min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid {{ a.btnLine }}; background: {{ a.btnBg }}; color: {{ a.btnFg }}; font-weight: {{ a.btnWeight }}">{{ a.btnLabel }}</button>
+</section>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 20px; align-items: stretch">
+<section aria-labelledby="cn-lost" style="box-sizing: border-box; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: #151920; border: 1px solid #2A313D; border-radius: 16px">
+<h2 id="cn-lost" style="margin: 0; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: 0.06em; color: #98A2B1">연결이 끊기면</h2>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span id="cn-retry">자동으로 다시 연결해 보기</span>
+<div role="group" aria-labelledby="cn-retry" style="display: flex; align-items: center; gap: 8px">
+<button class="bt" type="button" aria-label="다시 연결해 보는 횟수 줄이기" onClick="{{ decRetry }}" style="width: 44px; height: 44px; padding: 0; border-radius: 10px; border: 1px solid #38414F; background: #1B2029; color: #F2F4F7; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"></path></svg></button>
+<b aria-live="polite" style="min-width: 36px; text-align: center; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 16px">{{ retryCount }}</b>
+<button class="bt" type="button" aria-label="다시 연결해 보는 횟수 늘리기" onClick="{{ incRetry }}" style="width: 44px; height: 44px; padding: 0; border-radius: 10px; border: 1px solid #38414F; background: #1B2029; color: #F2F4F7; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12"></path><path d="M6 12h12"></path></svg></button>
+</div>
+</div>
+<div aria-live="polite" style="font-size: 13px; line-height: 20px; color: #B4BCC8">{{ retryText }}</div>
+<label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding-top: 4px; border-top: 1px solid #2A313D; cursor: pointer"><span>끊기면 알림 보내기</span><input class="sw" type="checkbox" checked="{{ notify }}" onChange="{{ toggleNotify }}"></label>
+<div style="display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: auto">
+<a href="Error.html" style="display: flex; align-items: center; gap: 4px; min-height: 44px"><span>오류가 났을 때 화면 보기</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M9 6l6 6-6 6"></path></svg></a>
+<a href="Alerts.html" style="display: flex; align-items: center; gap: 4px; min-height: 44px"><span>알림 받을 곳 바꾸기</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M9 6l6 6-6 6"></path></svg></a>
+</div>
+</section>
+<section aria-labelledby="cn-log" style="box-sizing: border-box; min-width: 0; padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 4px; background: #151920; border: 1px solid #2A313D; border-radius: 16px">
+<h2 id="cn-log" style="margin: 0 0 4px; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: 0.06em; color: #98A2B1">연결 기록</h2>
+<div role="list" aria-live="polite" style="display: flex; flex-direction: column">
+<sc-for list="{{ log }}" as="e" hint-placeholder-count="4">
+<div role="listitem" style="display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-top: 1px solid {{ e.line }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto; margin-top: 2px; color: {{ e.fg }}"><path d="{{ e.icon }}"></path></svg><span style="min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="line-height: 22px; color: {{ e.textFg }}">{{ e.text }}</span><span style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; color: #98A2B1">{{ e.time }}</span></span></div>
+</sc-for>
+</div>
+</section>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 20px; color: #B4BCC8">누가 1번이고 2번인지는 <a href="NewLoop.html">새 루프 만들기</a>에서 루프마다 정합니다.</p>
+</div>
+</main>
+</div></script>
+<script src="assets/loop.js"></script>
+<script>
+class Component extends DCLogic {
+state = { c1: true, c2: true, retries: 2, notify: true, checked: false };
+renderVals() {
+const s = this.state || {};
+const c1 = s.c1 ?? true;
+const c2 = s.c2 ?? true;
+const retries = s.retries ?? 2;
+const notify = s.notify ?? true;
+const checked = s.checked ?? false;
+const err = '#FF9B8F';
+const icon = { check: 'M5 12.5l4.5 4.5L19 7.5', warn: 'M12 4l9 16H3zM12 10v4M12 17v.01' };
+const off = (c1 ? 0 : 1) + (c2 ? 0 : 1);
+const agent = (on, flip, d) => ({
+num: d.num, name: d.name, role: d.role, job: d.job, thread: d.thread,
+badgeBg: d.badgeBg, badgeFg: d.badgeFg,
+line: on ? '#2A313D' : '#7E453F',
+pillLine: on ? '#38414F' : '#7E453F',
+pillBg: on ? 'transparent' : '#211718',
+pillFg: on ? '#E3E7EC' : err,
+icon: on ? icon.check : icon.warn,
+status: on ? '연결됨' : '연결 끊김',
+last: on ? d.last : '응답 없음',
+lastFg: on ? '#E3E7EC' : err,
+note: on ? d.onNote : '끊긴 동안에는 ' + d.step + ' 단계에서 루프가 멈춰 기다립니다.',
+btnLabel: on ? '연결 끊기' : '다시 연결하기',
+btnLine: on ? '#5A6576' : '#F2F4F7',
+btnBg: on ? 'transparent' : '#F2F4F7',
+btnFg: on ? '#F2F4F7' : '#0F1115',
+btnWeight: on ? 600 : 700,
+toggle: flip
+});
+const agents = [
+agent(c1, () => this.setState({ c1: !c1, checked: false }), { num: '1', name: 'Claude 스레드', role: '1번 · 만들기', job: '목표를 받아 만들고, 되돌아오면 고칩니다', thread: '[Claude 스레드 이름]', badgeBg: '#2A2118', badgeFg: '#FFB07A', last: '12월 11일 금 14:27', onNote: '루프가 돌면 이 스레드로 목표와 고칠 점을 보냅니다.', step: '만들기' }),
+agent(c2, () => this.setState({ c2: !c2, checked: false }), { num: '2', name: 'Codex 스레드', role: '2번 · 검토하기', job: '만든 것을 검토하고 통과인지 판정합니다', thread: '[Codex 스레드 이름]', badgeBg: '#172033', badgeFg: '#6C9BFF', last: '12월 11일 금 14:36', onNote: '루프가 돌면 이 스레드로 만든 것과 통과 조건을 보냅니다.', step: '검토하기' })
+];
+const side = (on, name) => (on
+? { text: name + ' 스레드 연결됨', fg: '#B4BCC8', weight: 400 }
+: { text: name + ' 스레드 연결 끊김', fg: err, weight: 600 });
+const chip = off === 0
+? { line: '#38414F', bg: 'transparent', fg: '#E3E7EC', icon: icon.check, text: '두 스레드 모두 연결됨' }
+: { line: '#7E453F', bg: '#211718', fg: err, icon: icon.warn, text: off === 2 ? '두 스레드 모두 끊김' : (c1 ? '2번 연결 끊김' : '1번 연결 끊김') };
+const now = [];
+if (checked) { now.push({ time: '방금', text: off === 0 ? '두 스레드 다시 확인함 · 모두 응답함' : '두 스레드 다시 확인함 · ' + off + '곳 응답 없음', ok: off === 0 }); }
+if (!c1) { now.push({ time: '방금', text: '1번 Claude 연결을 직접 끊음', ok: false }); }
+if (!c2) { now.push({ time: '방금', text: '2번 Codex 연결을 직접 끊음', ok: false }); }
+const base = [
+{ time: '12월 11일 금 14:36', text: '2번 Codex 다시 연결됨', ok: true },
+{ time: '12월 11일 금 14:32', text: '2번 Codex 연결 끊김 · 자동으로 2번 다시 연결해 봄', ok: false },
+{ time: '12월 9일 수 09:12', text: '2번 Codex 연결 끊김 · 다시 연결하지 못해 루프가 멈춤', ok: false },
+{ time: '12월 5일 토 09:58', text: '1번 Claude와 2번 Codex 처음 연결됨', ok: true }
+];
+const log = now.concat(base).slice(0, 4).map((e, i) => ({
+time: e.time, text: e.text,
+icon: e.ok ? icon.check : icon.warn,
+fg: e.ok ? '#98A2B1' : err,
+textFg: e.ok ? '#D5DAE2' : '#F2F4F7',
+line: i === 0 ? 'transparent' : '#2A313D'
+}));
+return {
+agents: agents,
+link1: side(c1, 'Claude'),
+link2: side(c2, 'Codex'),
+chip: chip,
+check: () => this.setState({ checked: true }),
+checkText: checked ? (off === 0 ? '방금 확인함 · 두 스레드 모두 응답함' : '방금 확인함 · ' + off + '곳이 응답하지 않음') : '마지막 확인 12월 11일 금 14:36',
+retryCount: retries + '번',
+incRetry: () => this.setState({ retries: Math.min(5, retries + 1) }),
+decRetry: () => this.setState({ retries: Math.max(0, retries - 1) }),
+retryText: retries === 0 ? '끊기면 다시 연결해 보지 않고 바로 멈춥니다.' : '끊기면 ' + retries + '번 다시 연결해 보고, 그래도 안 되면 루프를 멈춥니다.',
+notify: notify,
+toggleNotify: () => this.setState({ notify: !notify }),
+log: log
+};
+}
+}
+LoopRuntime.start(Component);
+</script>
+</body>
+</html>
