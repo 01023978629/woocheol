@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>루프 AI 요일·시간 예약</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap">
+<style>
+body{margin:0;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+a{color:#B4BCC8;text-underline-offset:3px}a:hover{color:#F2F4F7}
+button{font:inherit;cursor:pointer;background:none}
+button:focus-visible,a:focus-visible{outline:2px solid #F2F4F7;outline-offset:2px}
+.nv{transition:background-color .12s}
+.nv:hover{background-color:#1B2029}
+.bt{transition:filter .12s}
+.bt:hover{filter:brightness(1.2)}
+.bt:active{filter:brightness(.92)}
+.cl:hover{filter:brightness(1.45)}
+@keyframes lp{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div id="dc-root"><div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #0F1115; color: #F2F4F7; font-family: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 15px; line-height: 24px; font-variant-numeric: tabular-nums">
+<nav aria-label="루프 AI 메뉴" style="flex: 1 1 232px; box-sizing: border-box; padding: 24px 20px; display: flex; flex-direction: column; gap: 24px; background: #12151B; border-right: 1px solid #2A313D">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F4F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"></path><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><path d="M7 22l-4-4 4-4"></path><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+<b style="font-size: 18px">루프 AI</b>
+<a class="nv" href="ScheduleLight.html" aria-label="밝게 보기" title="밝게 보기" style="box-sizing: border-box; width: 44px; height: 44px; margin: -10px -8px -10px auto; border-radius: 10px; color: #F2F4F7; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></a>
+</div>
+<a class="nv" href="NewLoop.html" style="box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #5A6576; color: #F2F4F7; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg><span>새 루프 만들기</span></a>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<a class="nv" href="App.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M7 5l11 7-11 7z"></path></svg><span>루프 실행</span></a>
+<a href="Schedule.html" aria-current="page" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #38414F; background: #1B2029; color: #F2F4F7; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2F4F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18"></path><path d="M8 3v4"></path><path d="M16 3v4"></path></svg><span>요일·시간 예약</span></a>
+<a class="nv" href="History.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span>실행 기록</span></a>
+<a class="nv" href="Alerts.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span>알림 설정</span></a>
+<a class="nv" href="Connect.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg><span>연결 설정</span></a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="padding: 0 12px 4px; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; letter-spacing: 0.08em; color: #98A2B1">루프</div>
+<a class="nv" href="App.html" style="box-sizing: border-box; min-height: 56px; padding: 8px 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F2F4F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto; animation: lp 1.6s ease-in-out infinite"><circle cx="12" cy="12" r="5" fill="#F2F4F7"></circle></svg><span style="min-width: 0; display: flex; flex-direction: column"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">비밀번호 찾기 추가</span><span style="font-size: 13px; line-height: 18px; color: #98A2B1">라운드 2 진행 중</span></span></a>
+<a class="nv" href="App.html" style="box-sizing: border-box; min-height: 56px; padding: 8px 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span style="min-width: 0; display: flex; flex-direction: column"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">결제 오류 문구 정리</span><span style="font-size: 13px; line-height: 18px; color: #98A2B1">통과 · 라운드 1</span></span></a>
+<a class="nv" href="App.html" style="box-sizing: border-box; min-height: 56px; padding: 8px 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span style="min-width: 0; display: flex; flex-direction: column"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">검색 속도 개선</span><span style="font-size: 13px; line-height: 18px; color: #98A2B1">통과 · 라운드 3</span></span></a>
+</div>
+<div style="margin-top: auto; padding: 16px 12px 0; border-top: 1px solid #2A313D; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 20px; color: #B4BCC8">
+<div style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; letter-spacing: 0.08em; color: #98A2B1">T3 CODE 프로젝트</div>
+<div style="color: #F2F4F7">[프로젝트 이름]</div>
+<div style="display: flex; align-items: center; gap: 8px"><b style="width: 20px; height: 20px; border-radius: 6px; background: #2A2118; color: #FFB07A; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px">1</b><span>Claude 스레드 연결됨</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><b style="width: 20px; height: 20px; border-radius: 6px; background: #172033; color: #6C9BFF; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px">2</b><span>Codex 스레드 연결됨</span></div>
+</div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 28px; border-bottom: 1px solid #2A313D">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<div style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; letter-spacing: 0.08em; color: #98A2B1">T3 CODE · [프로젝트 이름]</div>
+<h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">요일·시간 예약</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<span aria-live="polite" style="display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; border: 1px solid #38414F; font-size: 13px; line-height: 20px; color: #E3E7EC"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18"></path><path d="M8 3v4"></path><path d="M16 3v4"></path></svg><span>주 8회 예약됨</span></span>
+<button class="nv" type="button" data-dc-click="0"  style="min-height: 44px; padding: 0 16px 0 12px; border-radius: 10px; border: 1px solid #5A6576; color: #F2F4F7; font-weight: 600; display: flex; align-items: center; gap: 8px; opacity: 1"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path></svg><span>모두 지우기</span></button>
+</div>
+</header>
+<div style="padding: 24px 28px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div id="brush-label" style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; letter-spacing: 0.08em; color: #98A2B1">넣을 루프</div>
+<div role="group" aria-labelledby="brush-label" style="display: flex; flex-wrap: wrap; gap: 8px">
+
+<button class="bt" type="button" data-dc-click="1" aria-pressed="true" style="min-height: 44px; padding: 0 14px 0 8px; border-radius: 10px; border: 1px solid #F2F4F7; background: #1B2029; color: #F2F4F7; display: flex; align-items: center; gap: 10px"><b style="width: 28px; height: 28px; border-radius: 6px; background: #F2F4F7; color: #0F1115; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 13px">A</b><span style="font-weight: 600">비밀번호 찾기 추가</span><span style="font-size: 13px; color: #B4BCC8">주 5회</span></button>
+
+<button class="bt" type="button" data-dc-click="2" aria-pressed="false" style="min-height: 44px; padding: 0 14px 0 8px; border-radius: 10px; border: 1px solid #38414F; background: transparent; color: #F2F4F7; display: flex; align-items: center; gap: 10px"><b style="width: 28px; height: 28px; border-radius: 6px; background: #C3CAD4; color: #0F1115; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 13px">B</b><span style="font-weight: 400">결제 오류 문구 정리</span><span style="font-size: 13px; color: #B4BCC8">주 2회</span></button>
+
+<button class="bt" type="button" data-dc-click="3" aria-pressed="false" style="min-height: 44px; padding: 0 14px 0 8px; border-radius: 10px; border: 1px solid #38414F; background: transparent; color: #F2F4F7; display: flex; align-items: center; gap: 10px"><b style="width: 28px; height: 28px; border-radius: 6px; background: #8792A2; color: #0F1115; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 13px">C</b><span style="font-weight: 400">검색 속도 개선</span><span style="font-size: 13px; color: #B4BCC8">주 1회</span></button>
+
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; letter-spacing: 0.08em; color: #98A2B1">요일과 시간으로 넣기</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<div role="group" aria-label="요일 고르기" style="display: flex; flex-wrap: wrap; gap: 6px">
+
+<button class="bt" type="button" data-dc-click="4" aria-pressed="true" aria-label="월요일" style="width: 44px; height: 44px; padding: 0; border-radius: 10px; border: 1px solid #F2F4F7; background: #F2F4F7; color: #0F1115; font-weight: 600">월</button>
+
+<button class="bt" type="button" data-dc-click="5" aria-pressed="true" aria-label="화요일" style="width: 44px; height: 44px; padding: 0; border-radius: 10px; border: 1px solid #F2F4F7; background: #F2F4F7; color: #0F1115; font-weight: 600">화</button>
+
+<button class="bt" type="button" data-dc-click="6" aria-pressed="true" aria-label="수요일" style="width: 44px; height: 44px; padding: 0; border-radius: 10px; border: 1px solid #F2F4F7; background: #F2F4F7; color: #0F1115; font-weight: 600">수</button>
+
+<button class="bt" type="button" data-dc-click="7" aria-pressed="true" aria-label="목요일" style="width: 44px; height: 44px; padding: 0; border-radius: 10px; border: 1px solid #F2F4F7; background: #F2F4F7; color: #0F1115; font-weight: 600">목</button>
+
+<button class="bt" type="button" data-dc-click="8" aria-pressed="true" aria-label="금요일" style="width: 44px; height: 44px; padding: 0; border-radius: 10px; border: 1px solid #F2F4F7; background: #F2F4F7; color: #0F1115; font-weight: 600">금</button>
+
+<button class="bt" type="button" data-dc-click="9" aria-pressed="false" aria-label="토요일" style="width: 44px; height: 44px; padding: 0; border-radius: 10px; border: 1px solid #38414F; background: #1B2029; color: #F2F4F7; font-weight: 600">토</button>
+
+<button class="bt" type="button" data-dc-click="10" aria-pressed="false" aria-label="일요일" style="width: 44px; height: 44px; padding: 0; border-radius: 10px; border: 1px solid #38414F; background: #1B2029; color: #F2F4F7; font-weight: 600">일</button>
+
+</div>
+<div role="group" aria-label="시간 고르기" style="display: flex; align-items: center; gap: 8px">
+<button class="bt" type="button" aria-label="한 시간 앞으로" data-dc-click="11" style="width: 44px; height: 44px; padding: 0; border-radius: 10px; border: 1px solid #38414F; background: #1B2029; color: #F2F4F7; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"></path></svg></button>
+<b aria-live="polite" style="min-width: 56px; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 16px">09:00</b>
+<button class="bt" type="button" aria-label="한 시간 뒤로" data-dc-click="12" style="width: 44px; height: 44px; padding: 0; border-radius: 10px; border: 1px solid #38414F; background: #1B2029; color: #F2F4F7; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12"></path><path d="M6 12h12"></path></svg></button>
+</div>
+<button class="bt" type="button" data-dc-click="13" style="min-height: 44px; padding: 0 20px; border-radius: 10px; border: 0; background: #F2F4F7; color: #0F1115; font-weight: 700">고른 요일에 넣기</button>
+<span aria-live="polite" style="font-size: 13px; line-height: 20px; color: #B4BCC8">월·화·수·목·금 09:00 · 이미 모두 들어 있습니다</span>
+</div>
+</div>
+<section aria-labelledby="grid-title" style="box-sizing: border-box; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: #151920; border: 1px solid #2A313D; border-radius: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+<h2 id="grid-title" style="margin: 0; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: 0.06em; color: #98A2B1">주간 시간표 · 0시부터 23시</h2>
+<span style="font-size: 13px; line-height: 20px; color: #B4BCC8">칸을 누르면 고른 루프가 들어가고, 다시 누르면 빠집니다.</span>
+</div>
+<div style="overflow-x: auto">
+<div style="min-width: 960px; display: flex; flex-direction: column; gap: 6px">
+<div aria-hidden="true" style="display: flex; gap: 8px">
+<div style="flex: 0 0 32px"></div>
+<div style="flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; font-size: 12px; line-height: 16px; color: #98A2B1">
+<div style="padding-bottom: 4px; border-bottom: 1px solid #2A313D">오전</div>
+<div style="padding-bottom: 4px; border-bottom: 1px solid #2A313D">오후</div>
+</div>
+<div style="flex: 0 0 40px"></div>
+</div>
+<div aria-hidden="true" style="display: flex; gap: 8px">
+<div style="flex: 0 0 32px"></div>
+<div style="flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 16px; text-align: center">
+
+<div style="border-radius: 4px; background: transparent; color: #E3E7EC">0</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">1</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">2</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">3</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">4</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">5</div>
+
+<div style="border-radius: 4px; background: transparent; color: #E3E7EC">6</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">7</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">8</div>
+
+<div style="border-radius: 4px; background: #38414F; color: #F2F4F7">9</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">10</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">11</div>
+
+<div style="border-radius: 4px; background: transparent; color: #E3E7EC">12</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">13</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">14</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">15</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">16</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">17</div>
+
+<div style="border-radius: 4px; background: transparent; color: #E3E7EC">18</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">19</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">20</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">21</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">22</div>
+
+<div style="border-radius: 4px; background: transparent; color: #98A2B1">23</div>
+
+</div>
+<div style="flex: 0 0 40px; font-size: 12px; line-height: 16px; color: #98A2B1; text-align: right">합계</div>
+</div>
+<div style="display: flex; gap: 8px">
+<div aria-hidden="true" style="flex: 0 0 32px; display: flex; flex-direction: column; gap: 4px; font-weight: 600; color: #E3E7EC">
+<div style="height: 40px; display: flex; align-items: center">월</div>
+<div style="height: 40px; display: flex; align-items: center">화</div>
+<div style="height: 40px; display: flex; align-items: center">수</div>
+<div style="height: 40px; display: flex; align-items: center">목</div>
+<div style="height: 40px; display: flex; align-items: center">금</div>
+<div style="height: 40px; display: flex; align-items: center; color: #B4BCC8">토</div>
+<div style="height: 40px; display: flex; align-items: center; color: #B4BCC8">일</div>
+</div>
+<div role="group" aria-label="요일별 시간별 칸" style="flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 4px">
+
+<button class="cl" type="button" data-dc-click="14" aria-pressed="false" aria-label="월요일 0시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="15" aria-pressed="false" aria-label="월요일 1시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="16" aria-pressed="false" aria-label="월요일 2시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="17" aria-pressed="false" aria-label="월요일 3시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="18" aria-pressed="false" aria-label="월요일 4시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="19" aria-pressed="false" aria-label="월요일 5시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="20" aria-pressed="false" aria-label="월요일 6시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="21" aria-pressed="false" aria-label="월요일 7시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="22" aria-pressed="false" aria-label="월요일 8시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="23" aria-pressed="true" aria-label="월요일 9시, 비밀번호 찾기 추가 예약됨" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #F2F4F7; background: #F2F4F7; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600">A</button>
+
+<button class="cl" type="button" data-dc-click="24" aria-pressed="false" aria-label="월요일 10시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="25" aria-pressed="false" aria-label="월요일 11시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="26" aria-pressed="false" aria-label="월요일 12시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="27" aria-pressed="false" aria-label="월요일 13시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="28" aria-pressed="false" aria-label="월요일 14시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="29" aria-pressed="false" aria-label="월요일 15시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="30" aria-pressed="false" aria-label="월요일 16시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="31" aria-pressed="false" aria-label="월요일 17시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="32" aria-pressed="false" aria-label="월요일 18시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="33" aria-pressed="false" aria-label="월요일 19시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="34" aria-pressed="false" aria-label="월요일 20시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="35" aria-pressed="false" aria-label="월요일 21시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="36" aria-pressed="false" aria-label="월요일 22시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="37" aria-pressed="false" aria-label="월요일 23시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="38" aria-pressed="false" aria-label="화요일 0시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="39" aria-pressed="false" aria-label="화요일 1시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="40" aria-pressed="false" aria-label="화요일 2시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="41" aria-pressed="false" aria-label="화요일 3시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="42" aria-pressed="false" aria-label="화요일 4시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="43" aria-pressed="false" aria-label="화요일 5시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="44" aria-pressed="false" aria-label="화요일 6시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="45" aria-pressed="false" aria-label="화요일 7시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="46" aria-pressed="false" aria-label="화요일 8시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="47" aria-pressed="true" aria-label="화요일 9시, 비밀번호 찾기 추가 예약됨" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #F2F4F7; background: #F2F4F7; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600">A</button>
+
+<button class="cl" type="button" data-dc-click="48" aria-pressed="false" aria-label="화요일 10시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="49" aria-pressed="false" aria-label="화요일 11시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="50" aria-pressed="false" aria-label="화요일 12시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="51" aria-pressed="false" aria-label="화요일 13시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="52" aria-pressed="true" aria-label="화요일 14시, 결제 오류 문구 정리 예약됨" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #C3CAD4; background: #C3CAD4; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600">B</button>
+
+<button class="cl" type="button" data-dc-click="53" aria-pressed="false" aria-label="화요일 15시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="54" aria-pressed="false" aria-label="화요일 16시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="55" aria-pressed="false" aria-label="화요일 17시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="56" aria-pressed="false" aria-label="화요일 18시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="57" aria-pressed="false" aria-label="화요일 19시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="58" aria-pressed="false" aria-label="화요일 20시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="59" aria-pressed="false" aria-label="화요일 21시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="60" aria-pressed="false" aria-label="화요일 22시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="61" aria-pressed="false" aria-label="화요일 23시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="62" aria-pressed="false" aria-label="수요일 0시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="63" aria-pressed="false" aria-label="수요일 1시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="64" aria-pressed="false" aria-label="수요일 2시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="65" aria-pressed="false" aria-label="수요일 3시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="66" aria-pressed="false" aria-label="수요일 4시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="67" aria-pressed="false" aria-label="수요일 5시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="68" aria-pressed="false" aria-label="수요일 6시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="69" aria-pressed="false" aria-label="수요일 7시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="70" aria-pressed="false" aria-label="수요일 8시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="71" aria-pressed="true" aria-label="수요일 9시, 비밀번호 찾기 추가 예약됨" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #F2F4F7; background: #F2F4F7; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600">A</button>
+
+<button class="cl" type="button" data-dc-click="72" aria-pressed="false" aria-label="수요일 10시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="73" aria-pressed="false" aria-label="수요일 11시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="74" aria-pressed="false" aria-label="수요일 12시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="75" aria-pressed="false" aria-label="수요일 13시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="76" aria-pressed="false" aria-label="수요일 14시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="77" aria-pressed="false" aria-label="수요일 15시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="78" aria-pressed="false" aria-label="수요일 16시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="79" aria-pressed="false" aria-label="수요일 17시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="80" aria-pressed="false" aria-label="수요일 18시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="81" aria-pressed="false" aria-label="수요일 19시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="82" aria-pressed="false" aria-label="수요일 20시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="83" aria-pressed="false" aria-label="수요일 21시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="84" aria-pressed="false" aria-label="수요일 22시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="85" aria-pressed="false" aria-label="수요일 23시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="86" aria-pressed="false" aria-label="목요일 0시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="87" aria-pressed="false" aria-label="목요일 1시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="88" aria-pressed="false" aria-label="목요일 2시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="89" aria-pressed="false" aria-label="목요일 3시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="90" aria-pressed="false" aria-label="목요일 4시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="91" aria-pressed="false" aria-label="목요일 5시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="92" aria-pressed="false" aria-label="목요일 6시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="93" aria-pressed="false" aria-label="목요일 7시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="94" aria-pressed="false" aria-label="목요일 8시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="95" aria-pressed="true" aria-label="목요일 9시, 비밀번호 찾기 추가 예약됨" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #F2F4F7; background: #F2F4F7; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600">A</button>
+
+<button class="cl" type="button" data-dc-click="96" aria-pressed="false" aria-label="목요일 10시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="97" aria-pressed="false" aria-label="목요일 11시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="98" aria-pressed="false" aria-label="목요일 12시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="99" aria-pressed="false" aria-label="목요일 13시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="100" aria-pressed="true" aria-label="목요일 14시, 결제 오류 문구 정리 예약됨" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #C3CAD4; background: #C3CAD4; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600">B</button>
+
+<button class="cl" type="button" data-dc-click="101" aria-pressed="false" aria-label="목요일 15시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="102" aria-pressed="false" aria-label="목요일 16시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="103" aria-pressed="false" aria-label="목요일 17시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="104" aria-pressed="false" aria-label="목요일 18시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="105" aria-pressed="false" aria-label="목요일 19시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="106" aria-pressed="false" aria-label="목요일 20시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="107" aria-pressed="false" aria-label="목요일 21시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="108" aria-pressed="false" aria-label="목요일 22시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="109" aria-pressed="false" aria-label="목요일 23시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="110" aria-pressed="false" aria-label="금요일 0시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="111" aria-pressed="false" aria-label="금요일 1시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="112" aria-pressed="false" aria-label="금요일 2시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="113" aria-pressed="false" aria-label="금요일 3시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="114" aria-pressed="false" aria-label="금요일 4시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="115" aria-pressed="false" aria-label="금요일 5시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="116" aria-pressed="false" aria-label="금요일 6시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="117" aria-pressed="false" aria-label="금요일 7시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="118" aria-pressed="false" aria-label="금요일 8시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="119" aria-pressed="true" aria-label="금요일 9시, 비밀번호 찾기 추가 예약됨" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #F2F4F7; background: #F2F4F7; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600">A</button>
+
+<button class="cl" type="button" data-dc-click="120" aria-pressed="false" aria-label="금요일 10시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="121" aria-pressed="false" aria-label="금요일 11시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="122" aria-pressed="false" aria-label="금요일 12시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="123" aria-pressed="false" aria-label="금요일 13시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="124" aria-pressed="false" aria-label="금요일 14시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="125" aria-pressed="false" aria-label="금요일 15시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="126" aria-pressed="false" aria-label="금요일 16시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="127" aria-pressed="false" aria-label="금요일 17시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="128" aria-pressed="false" aria-label="금요일 18시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="129" aria-pressed="false" aria-label="금요일 19시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="130" aria-pressed="false" aria-label="금요일 20시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="131" aria-pressed="false" aria-label="금요일 21시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="132" aria-pressed="false" aria-label="금요일 22시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="133" aria-pressed="false" aria-label="금요일 23시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="134" aria-pressed="false" aria-label="토요일 0시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="135" aria-pressed="false" aria-label="토요일 1시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="136" aria-pressed="false" aria-label="토요일 2시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="137" aria-pressed="false" aria-label="토요일 3시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="138" aria-pressed="false" aria-label="토요일 4시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="139" aria-pressed="false" aria-label="토요일 5시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="140" aria-pressed="false" aria-label="토요일 6시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="141" aria-pressed="false" aria-label="토요일 7시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="142" aria-pressed="false" aria-label="토요일 8시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="143" aria-pressed="false" aria-label="토요일 9시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="144" aria-pressed="true" aria-label="토요일 10시, 검색 속도 개선 예약됨" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #8792A2; background: #8792A2; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600">C</button>
+
+<button class="cl" type="button" data-dc-click="145" aria-pressed="false" aria-label="토요일 11시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="146" aria-pressed="false" aria-label="토요일 12시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="147" aria-pressed="false" aria-label="토요일 13시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="148" aria-pressed="false" aria-label="토요일 14시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="149" aria-pressed="false" aria-label="토요일 15시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="150" aria-pressed="false" aria-label="토요일 16시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="151" aria-pressed="false" aria-label="토요일 17시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="152" aria-pressed="false" aria-label="토요일 18시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="153" aria-pressed="false" aria-label="토요일 19시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="154" aria-pressed="false" aria-label="토요일 20시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="155" aria-pressed="false" aria-label="토요일 21시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="156" aria-pressed="false" aria-label="토요일 22시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="157" aria-pressed="false" aria-label="토요일 23시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="158" aria-pressed="false" aria-label="일요일 0시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="159" aria-pressed="false" aria-label="일요일 1시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="160" aria-pressed="false" aria-label="일요일 2시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="161" aria-pressed="false" aria-label="일요일 3시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="162" aria-pressed="false" aria-label="일요일 4시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="163" aria-pressed="false" aria-label="일요일 5시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="164" aria-pressed="false" aria-label="일요일 6시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="165" aria-pressed="false" aria-label="일요일 7시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="166" aria-pressed="false" aria-label="일요일 8시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="167" aria-pressed="false" aria-label="일요일 9시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="168" aria-pressed="false" aria-label="일요일 10시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="169" aria-pressed="false" aria-label="일요일 11시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="170" aria-pressed="false" aria-label="일요일 12시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="171" aria-pressed="false" aria-label="일요일 13시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="172" aria-pressed="false" aria-label="일요일 14시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="173" aria-pressed="false" aria-label="일요일 15시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="174" aria-pressed="false" aria-label="일요일 16시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="175" aria-pressed="false" aria-label="일요일 17시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="176" aria-pressed="false" aria-label="일요일 18시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="177" aria-pressed="false" aria-label="일요일 19시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="178" aria-pressed="false" aria-label="일요일 20시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="179" aria-pressed="false" aria-label="일요일 21시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="180" aria-pressed="false" aria-label="일요일 22시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+<button class="cl" type="button" data-dc-click="181" aria-pressed="false" aria-label="일요일 23시, 비어 있음" style="height: 40px; padding: 0; border-radius: 6px; border: 1px solid #2A313D; background: #1B2029; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600"></button>
+
+</div>
+<div aria-hidden="true" style="flex: 0 0 40px; display: flex; flex-direction: column; gap: 4px; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 13px">
+
+<div style="height: 40px; display: flex; align-items: center; justify-content: flex-end; color: #E3E7EC">1회</div>
+
+<div style="height: 40px; display: flex; align-items: center; justify-content: flex-end; color: #E3E7EC">2회</div>
+
+<div style="height: 40px; display: flex; align-items: center; justify-content: flex-end; color: #E3E7EC">1회</div>
+
+<div style="height: 40px; display: flex; align-items: center; justify-content: flex-end; color: #E3E7EC">2회</div>
+
+<div style="height: 40px; display: flex; align-items: center; justify-content: flex-end; color: #E3E7EC">1회</div>
+
+<div style="height: 40px; display: flex; align-items: center; justify-content: flex-end; color: #E3E7EC">1회</div>
+
+<div style="height: 40px; display: flex; align-items: center; justify-content: flex-end; color: #98A2B1">0회</div>
+
+</div>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: 13px; line-height: 20px; color: #B4BCC8">
+<span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="box-sizing: border-box; flex: 0 0 auto; width: 16px; height: 16px; border-radius: 4px; border: 1px dashed #B4BCC8; background: #1B2029"></span><span>점선 칸은 고른 요일에 넣기를 누르면 들어갈 자리입니다.</span></span>
+<span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="box-sizing: border-box; flex: 0 0 auto; width: 16px; height: 16px; border-radius: 4px; border: 1px solid #2A313D; background: #1B2029"></span><span>빈 칸</span></span>
+</div>
+</section>
+</div>
+</main>
+</div></div>
+<script type="text/plain" id="dc-template"><div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #0F1115; color: #F2F4F7; font-family: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 15px; line-height: 24px; font-variant-numeric: tabular-nums">
+<nav aria-label="루프 AI 메뉴" style="flex: 1 1 232px; box-sizing: border-box; padding: 24px 20px; display: flex; flex-direction: column; gap: 24px; background: #12151B; border-right: 1px solid #2A313D">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F2F4F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"></path><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><path d="M7 22l-4-4 4-4"></path><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+<b style="font-size: 18px">루프 AI</b>
+<a class="nv" href="ScheduleLight.html" aria-label="밝게 보기" title="밝게 보기" style="box-sizing: border-box; width: 44px; height: 44px; margin: -10px -8px -10px auto; border-radius: 10px; color: #F2F4F7; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></a>
+</div>
+<a class="nv" href="NewLoop.html" style="box-sizing: border-box; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #5A6576; color: #F2F4F7; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg><span>새 루프 만들기</span></a>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<a class="nv" href="App.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M7 5l11 7-11 7z"></path></svg><span>루프 실행</span></a>
+<a href="Schedule.html" aria-current="page" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #38414F; background: #1B2029; color: #F2F4F7; font-weight: 600; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2F4F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18"></path><path d="M8 3v4"></path><path d="M16 3v4"></path></svg><span>요일·시간 예약</span></a>
+<a class="nv" href="History.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><span>실행 기록</span></a>
+<a class="nv" href="Alerts.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span>알림 설정</span></a>
+<a class="nv" href="Connect.html" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg><span>연결 설정</span></a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="padding: 0 12px 4px; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; letter-spacing: 0.08em; color: #98A2B1">루프</div>
+<a class="nv" href="App.html" style="box-sizing: border-box; min-height: 56px; padding: 8px 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F2F4F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto; animation: lp 1.6s ease-in-out infinite"><circle cx="12" cy="12" r="5" fill="#F2F4F7"></circle></svg><span style="min-width: 0; display: flex; flex-direction: column"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">비밀번호 찾기 추가</span><span style="font-size: 13px; line-height: 18px; color: #98A2B1">라운드 2 진행 중</span></span></a>
+<a class="nv" href="App.html" style="box-sizing: border-box; min-height: 56px; padding: 8px 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span style="min-width: 0; display: flex; flex-direction: column"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">결제 오류 문구 정리</span><span style="font-size: 13px; line-height: 18px; color: #98A2B1">통과 · 라운드 1</span></span></a>
+<a class="nv" href="App.html" style="box-sizing: border-box; min-height: 56px; padding: 8px 12px; border-radius: 10px; border: 1px solid transparent; color: #F2F4F7; text-decoration: none; display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#98A2B1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span style="min-width: 0; display: flex; flex-direction: column"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">검색 속도 개선</span><span style="font-size: 13px; line-height: 18px; color: #98A2B1">통과 · 라운드 3</span></span></a>
+</div>
+<div style="margin-top: auto; padding: 16px 12px 0; border-top: 1px solid #2A313D; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 20px; color: #B4BCC8">
+<div style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; letter-spacing: 0.08em; color: #98A2B1">T3 CODE 프로젝트</div>
+<div style="color: #F2F4F7">[프로젝트 이름]</div>
+<div style="display: flex; align-items: center; gap: 8px"><b style="width: 20px; height: 20px; border-radius: 6px; background: #2A2118; color: #FFB07A; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px">1</b><span>Claude 스레드 연결됨</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><b style="width: 20px; height: 20px; border-radius: 6px; background: #172033; color: #6C9BFF; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 12px">2</b><span>Codex 스레드 연결됨</span></div>
+</div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 28px; border-bottom: 1px solid #2A313D">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<div style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; letter-spacing: 0.08em; color: #98A2B1">T3 CODE · [프로젝트 이름]</div>
+<h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700">요일·시간 예약</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<span aria-live="polite" style="display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; border: 1px solid #38414F; font-size: 13px; line-height: 20px; color: #E3E7EC"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18"></path><path d="M8 3v4"></path><path d="M16 3v4"></path></svg><span>{{ totalText }}</span></span>
+<button class="nv" type="button" onClick="{{ clearAll }}" disabled="{{ isEmpty }}" style="min-height: 44px; padding: 0 16px 0 12px; border-radius: 10px; border: 1px solid #5A6576; color: #F2F4F7; font-weight: 600; display: flex; align-items: center; gap: 8px; opacity: {{ clearOpacity }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto"><path d="M4 7h16"></path><path d="M9 7V4h6v3"></path><path d="M6 7l1 13h10l1-13"></path></svg><span>모두 지우기</span></button>
+</div>
+</header>
+<div style="padding: 24px 28px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div id="brush-label" style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; letter-spacing: 0.08em; color: #98A2B1">넣을 루프</div>
+<div role="group" aria-labelledby="brush-label" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ loopChips }}" as="l" hint-placeholder-count="3">
+<button class="bt" type="button" onClick="{{ l.pick }}" aria-pressed="{{ l.selected }}" style="min-height: 44px; padding: 0 14px 0 8px; border-radius: 10px; border: 1px solid {{ l.border }}; background: {{ l.bg }}; color: #F2F4F7; display: flex; align-items: center; gap: 10px"><b style="width: 28px; height: 28px; border-radius: 6px; background: {{ l.tagBg }}; color: #0F1115; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Mono', monospace; font-size: 13px">{{ l.tag }}</b><span style="font-weight: {{ l.weight }}">{{ l.name }}</span><span style="font-size: 13px; color: #B4BCC8">{{ l.count }}</span></button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 12px; line-height: 16px; letter-spacing: 0.08em; color: #98A2B1">요일과 시간으로 넣기</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<div role="group" aria-label="요일 고르기" style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{ dayChips }}" as="d" hint-placeholder-count="7">
+<button class="bt" type="button" onClick="{{ d.toggle }}" aria-pressed="{{ d.on }}" aria-label="{{ d.label }}" style="width: 44px; height: 44px; padding: 0; border-radius: 10px; border: 1px solid {{ d.border }}; background: {{ d.bg }}; color: {{ d.fg }}; font-weight: 600">{{ d.name }}</button>
+</sc-for>
+</div>
+<div role="group" aria-label="시간 고르기" style="display: flex; align-items: center; gap: 8px">
+<button class="bt" type="button" aria-label="한 시간 앞으로" onClick="{{ decHour }}" style="width: 44px; height: 44px; padding: 0; border-radius: 10px; border: 1px solid #38414F; background: #1B2029; color: #F2F4F7; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h12"></path></svg></button>
+<b aria-live="polite" style="min-width: 56px; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 16px">{{ hourText }}</b>
+<button class="bt" type="button" aria-label="한 시간 뒤로" onClick="{{ incHour }}" style="width: 44px; height: 44px; padding: 0; border-radius: 10px; border: 1px solid #38414F; background: #1B2029; color: #F2F4F7; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v12"></path><path d="M6 12h12"></path></svg></button>
+</div>
+<button class="bt" type="button" onClick="{{ addToDays }}" style="min-height: 44px; padding: 0 20px; border-radius: 10px; border: 0; background: #F2F4F7; color: #0F1115; font-weight: 700">고른 요일에 넣기</button>
+<span aria-live="polite" style="font-size: 13px; line-height: 20px; color: #B4BCC8">{{ addHint }}</span>
+</div>
+</div>
+<section aria-labelledby="grid-title" style="box-sizing: border-box; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 12px; background: #151920; border: 1px solid #2A313D; border-radius: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+<h2 id="grid-title" style="margin: 0; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: 0.06em; color: #98A2B1">주간 시간표 · 0시부터 23시</h2>
+<span style="font-size: 13px; line-height: 20px; color: #B4BCC8">칸을 누르면 고른 루프가 들어가고, 다시 누르면 빠집니다.</span>
+</div>
+<div style="overflow-x: auto">
+<div style="min-width: 960px; display: flex; flex-direction: column; gap: 6px">
+<div aria-hidden="true" style="display: flex; gap: 8px">
+<div style="flex: 0 0 32px"></div>
+<div style="flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; font-size: 12px; line-height: 16px; color: #98A2B1">
+<div style="padding-bottom: 4px; border-bottom: 1px solid #2A313D">오전</div>
+<div style="padding-bottom: 4px; border-bottom: 1px solid #2A313D">오후</div>
+</div>
+<div style="flex: 0 0 40px"></div>
+</div>
+<div aria-hidden="true" style="display: flex; gap: 8px">
+<div style="flex: 0 0 32px"></div>
+<div style="flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 4px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 16px; text-align: center">
+<sc-for list="{{ hours }}" as="h" hint-placeholder-count="24">
+<div style="border-radius: 4px; background: {{ h.bg }}; color: {{ h.fg }}">{{ h.label }}</div>
+</sc-for>
+</div>
+<div style="flex: 0 0 40px; font-size: 12px; line-height: 16px; color: #98A2B1; text-align: right">합계</div>
+</div>
+<div style="display: flex; gap: 8px">
+<div aria-hidden="true" style="flex: 0 0 32px; display: flex; flex-direction: column; gap: 4px; font-weight: 600; color: #E3E7EC">
+<div style="height: 40px; display: flex; align-items: center">월</div>
+<div style="height: 40px; display: flex; align-items: center">화</div>
+<div style="height: 40px; display: flex; align-items: center">수</div>
+<div style="height: 40px; display: flex; align-items: center">목</div>
+<div style="height: 40px; display: flex; align-items: center">금</div>
+<div style="height: 40px; display: flex; align-items: center; color: #B4BCC8">토</div>
+<div style="height: 40px; display: flex; align-items: center; color: #B4BCC8">일</div>
+</div>
+<div role="group" aria-label="요일별 시간별 칸" style="flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{ cells }}" as="c" hint-placeholder-count="168">
+<button class="cl" type="button" onClick="{{ c.toggle }}" aria-pressed="{{ c.pressed }}" aria-label="{{ c.label }}" style="height: 40px; padding: 0; border-radius: 6px; border: 1px {{ c.line }} {{ c.border }}; background: {{ c.bg }}; color: #0F1115; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600">{{ c.tag }}</button>
+</sc-for>
+</div>
+<div aria-hidden="true" style="flex: 0 0 40px; display: flex; flex-direction: column; gap: 4px; font-family: 'IBM Plex Mono', 'IBM Plex Sans KR', monospace; font-size: 13px">
+<sc-for list="{{ dayTotals }}" as="t" hint-placeholder-count="7">
+<div style="height: 40px; display: flex; align-items: center; justify-content: flex-end; color: {{ t.fg }}">{{ t.text }}</div>
+</sc-for>
+</div>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: 13px; line-height: 20px; color: #B4BCC8">
+<span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="box-sizing: border-box; flex: 0 0 auto; width: 16px; height: 16px; border-radius: 4px; border: 1px dashed #B4BCC8; background: #1B2029"></span><span>점선 칸은 고른 요일에 넣기를 누르면 들어갈 자리입니다.</span></span>
+<span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="box-sizing: border-box; flex: 0 0 auto; width: 16px; height: 16px; border-radius: 4px; border: 1px solid #2A313D; background: #1B2029"></span><span>빈 칸</span></span>
+</div>
+</section>
+</div>
+</main>
+</div></script>
+<script src="assets/loop.js"></script>
+<script>
+class Component extends DCLogic {
+state = { brush: 'A', hour: 9, days: [true, true, true, true, true, false, false], slots: { '0-9': 'A', '1-9': 'A', '2-9': 'A', '3-9': 'A', '4-9': 'A', '1-14': 'B', '3-14': 'B', '5-10': 'C' } };
+renderVals() {
+const s = this.state || {};
+const brush = s.brush ?? 'A';
+const hour = s.hour ?? 9;
+const days = s.days ?? [true, true, true, true, true, false, false];
+const slots = s.slots ?? {};
+const loops = [
+{ id: 'A', name: '비밀번호 찾기 추가', bg: '#F2F4F7' },
+{ id: 'B', name: '결제 오류 문구 정리', bg: '#C3CAD4' },
+{ id: 'C', name: '검색 속도 개선', bg: '#8792A2' }
+];
+const dayNames = ['월', '화', '수', '목', '금', '토', '일'];
+const byId = {};
+loops.forEach((l) => { byId[l.id] = l; });
+const counts = { A: 0, B: 0, C: 0 };
+Object.keys(slots).forEach((k) => { if (counts[slots[k]] !== undefined) { counts[slots[k]] += 1; } });
+const total = counts.A + counts.B + counts.C;
+const cells = [];
+const perDay = [0, 0, 0, 0, 0, 0, 0];
+let newCount = 0;
+for (let d = 0; d < 7; d += 1) {
+for (let h = 0; h < 24; h += 1) {
+const key = d + '-' + h;
+const loop = byId[slots[key]];
+if (loop) { perDay[d] += 1; }
+const preview = !!days[d] && h === hour && slots[key] !== brush;
+if (preview) { newCount += 1; }
+cells.push({
+tag: loop ? loop.id : '',
+pressed: !!loop,
+bg: loop ? loop.bg : '#1B2029',
+line: preview ? 'dashed' : 'solid',
+border: preview ? (loop ? '#0F1115' : '#B4BCC8') : (loop ? loop.bg : '#2A313D'),
+label: dayNames[d] + '요일 ' + h + '시, ' + (loop ? loop.name + ' 예약됨' : '비어 있음') + (preview ? ', 넣을 자리' : ''),
+toggle: () => {
+const next = Object.assign({}, slots);
+if (next[key] === brush) { delete next[key]; } else { next[key] = brush; }
+this.setState({ slots: next });
+}
+});
+}
+}
+const hours = [];
+for (let h = 0; h < 24; h += 1) {
+const picked = h === hour;
+hours.push({ label: String(h), bg: picked ? '#38414F' : 'transparent', fg: picked ? '#F2F4F7' : (h % 6 === 0 ? '#E3E7EC' : '#98A2B1') });
+}
+const dayTotals = perDay.map((n) => ({ text: n + '회', fg: n ? '#E3E7EC' : '#98A2B1' }));
+const loopChips = loops.map((l) => {
+const selected = l.id === brush;
+return {
+tag: l.id, name: l.name, tagBg: l.bg, selected: selected,
+count: '주 ' + counts[l.id] + '회',
+weight: selected ? '600' : '400',
+pick: () => this.setState({ brush: l.id }),
+border: selected ? '#F2F4F7' : '#38414F',
+bg: selected ? '#1B2029' : 'transparent'
+};
+});
+const dayChips = dayNames.map((n, i) => {
+const on = !!days[i];
+return {
+name: n, on: on, label: n + '요일',
+toggle: () => { const next = days.slice(); next[i] = !on; this.setState({ days: next }); },
+border: on ? '#F2F4F7' : '#38414F',
+bg: on ? '#F2F4F7' : '#1B2029',
+fg: on ? '#0F1115' : '#F2F4F7'
+};
+});
+const hourText = (hour < 10 ? '0' : '') + hour + ':00';
+const onDays = dayNames.filter((n, i) => !!days[i]);
+const addHint = onDays.length ? onDays.join('·') + ' ' + hourText + (newCount ? ' · ' + newCount + '칸이 새로 들어갑니다' : ' · 이미 모두 들어 있습니다') : '요일을 하나 이상 골라 주세요';
+return {
+loopChips: loopChips,
+dayChips: dayChips,
+hours: hours,
+cells: cells,
+dayTotals: dayTotals,
+totalText: '주 ' + total + '회 예약됨',
+isEmpty: total === 0,
+clearOpacity: total === 0 ? '0.5' : '1',
+hourText: hourText,
+addHint: addHint,
+incHour: () => this.setState({ hour: (hour + 1) % 24 }),
+decHour: () => this.setState({ hour: (hour + 23) % 24 }),
+addToDays: () => {
+const next = Object.assign({}, slots);
+days.forEach((on, i) => { if (on) { next[i + '-' + hour] = brush; } });
+this.setState({ slots: next });
+},
+clearAll: () => this.setState({ slots: {} })
+};
+}
+}
+LoopRuntime.start(Component);
+</script>
+</body>
+</html>
