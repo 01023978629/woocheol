@@ -1,13 +1,15 @@
 // Ties the pieces together: the saved loops, the runs in flight, the timetable and the two drivers.
 // The web server and the command line both talk to this and nothing else.
 
-import { execFile } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { existsSync, statSync } from 'node:fs';
+import { createAlerts } from './alerts.js';
+import { createChangeTracker, createPracticeTracker } from './changes.js';
 import { END_STATUSES, makeRun, runLoop } from './engine.js';
 import { cleanSlots, createScheduler, nextSlot } from './scheduler.js';
-import { createSimDriver } from './sim.js';
+import { createSimDriver, sampleChanges } from './sim.js';
 import { cleanLoop } from './store.js';
+import { weekSummary } from './summary.js';
 import { createT3Driver } from './t3.js';
 import { createUsage } from './usage.js';
 import { newId } from './util.js';
@@ -55,34 +57,6 @@ function makeControl() {
   };
 }
 
-function git(projectPath, args) {
-  return new Promise((resolve) => {
-    execFile('git', ['-C', projectPath, ...args], { timeout: 10_000, windowsHide: true, maxBuffer: 2 * 1024 * 1024 }, (error, stdout) => {
-      resolve(error ? null : String(stdout));
-    });
-  });
-}
-
-/** A read-only look at what differs from the last commit in the project folder. Null when it is not a git folder. */
-export async function snapshotFiles(projectPath) {
-  const status = await git(projectPath, ['status', '--porcelain']);
-  if (status === null) return null;
-  const counts = new Map();
-  const numstat = await git(projectPath, ['diff', '--numstat', 'HEAD']);
-  for (const line of (numstat || '').split('\n')) {
-    const [added, removed, path] = line.split('\t');
-    if (path) counts.set(path, { added: Number(added) || 0, removed: Number(removed) || 0 });
-  }
-  const files = [];
-  for (const line of status.split('\n')) {
-    if (line.length < 4) continue;
-    const path = line.slice(3).replace(/^"|"$/g, '');
-    const target = path.includes(' -> ') ? path.split(' -> ')[1] : path;
-    files.push({ path: target, state: line.slice(0, 2).trim() || '?', ...(counts.get(target) || {}) });
-  }
-  return { total: files.length, files: files.slice(0, 40) };
-}
-
 function summary(run) {
   const last = run.rounds[run.rounds.length - 1];
   return {
@@ -113,6 +87,11 @@ export function createManager({ store, now = () => new Date(), timing = {}, driv
   const active = new Map();
   const sim = drivers.sim || createSimDriver({ delayMs: timing.simDelayMs ?? 1500 });
   const notify = (runId) => events.emit('change', { runId: runId || null });
+  const alerts = createAlerts({ store, now, notify: () => notify() });
+  const changes = {
+    real: createChangeTracker({ store, now }),
+    practice: createPracticeTracker({ store, now, sample: sampleChanges }),
+  };
 
   function t3() {
     return drivers.t3 || createT3Driver({ command: store.getSettings().t3Command });
@@ -135,15 +114,17 @@ export function createManager({ store, now = () => new Date(), timing = {}, driv
 
   function launch(run) {
     const control = makeControl();
+    const tell = alerts.follow(run);
     const ctx = {
       driver: driverFor(run),
       usage,
       control,
       now,
       options: optionsFor(),
-      snapshotFiles: run.practice ? null : snapshotFiles,
+      changes: run.practice ? changes.practice : changes.real,
       save: async (r) => {
         store.saveRun(r);
+        tell(r);
         notify(r.id);
       },
     };
@@ -154,6 +135,7 @@ export function createManager({ store, now = () => new Date(), timing = {}, driv
         run.endedAt = now().toISOString();
         run.error = { role: null, round: null, code: 'internal', message: String(error?.message || error), at: run.endedAt };
         store.saveRun(run);
+        tell(run);
       })
       .finally(() => {
         active.delete(run.id);
@@ -210,6 +192,7 @@ export function createManager({ store, now = () => new Date(), timing = {}, driv
           run.endedAt = run.endedAt || now().toISOString();
           run.log.push({ at: now().toISOString(), text: '프로그램이 꺼져 멈췄습니다. 이어서 돌릴 수 있습니다.' });
           store.saveRun(run);
+          alerts.aboutRun('error', run);
         }
       }
     },
@@ -231,6 +214,7 @@ export function createManager({ store, now = () => new Date(), timing = {}, driv
         }),
         runs: runs.slice(0, 60).map(summary),
         schedule: { slots: schedule.slots, log: schedule.log.slice(0, 10), next },
+        alerts: alerts.snapshot(),
         dataDir: store.dir,
         now: now().toISOString(),
       };
@@ -241,6 +225,40 @@ export function createManager({ store, now = () => new Date(), timing = {}, driv
       const run = live ? live.run : store.getRun(id);
       if (!run) throw new UserError('run_not_found', '실행 기록을 찾지 못했습니다.', 404);
       return run;
+    },
+
+    /** What 1번 changed in one round, for the "변경 내용 보기" screen. */
+    getChanges(id, n) {
+      const run = manager.getRun(id);
+      const round = run.rounds.find((r) => r.n === Number(n));
+      if (!round) throw new UserError('round_not_found', '그 라운드를 찾지 못했습니다.', 404);
+      const data = store.getChanges(id);
+      const kept = data?.rounds?.[round.n] || null;
+      const prev = run.rounds[round.n - 2];
+      return {
+        run: { id: run.id, loopId: run.loopId, loopName: run.loopName, goal: run.goal, practice: run.practice, status: run.status, projectPath: run.projectPath },
+        agents: run.agents,
+        round: round.n,
+        rounds: run.rounds.map((r) => ({ n: r.n, total: data?.rounds?.[r.n]?.total ?? null, done: r.builder.state === 'done' })),
+        builderDone: round.builder.state === 'done',
+        reply: round.builder.reply || '',
+        findings: prev?.carry || [],
+        changes: kept,
+      };
+    },
+
+    /** The weekly summary screen: the last seven days, all loops or one. */
+    summary(loopId) {
+      const loops = store.getLoops();
+      const id = loops.some((l) => l.id === loopId) ? loopId : null;
+      return weekSummary({
+        runs: store.listRuns(),
+        loops,
+        slots: store.getSchedule().slots,
+        now: now(),
+        practice: store.getSettings().practice,
+        loopId: id,
+      });
     },
 
     createLoop(input) {
@@ -359,6 +377,22 @@ export function createManager({ store, now = () => new Date(), timing = {}, driv
       return launch(run);
     },
 
+    /** The person has looked at the alerts: the count of new ones goes back to zero. */
+    alertsSeen() {
+      alerts.seen();
+      return alerts.snapshot();
+    },
+
+    clearAlerts() {
+      alerts.clear();
+      return alerts.snapshot();
+    },
+
+    /** One made-up alert, so the person can see how an alert arrives. It ignores the switches and quiet hours. */
+    testAlert() {
+      return alerts.raise('test', { title: '시험 알림', text: '알림은 이렇게 옵니다. 루프가 통과하거나 멈추면 이 자리에 알려 드립니다.' }, { always: true });
+    },
+
     setSchedule(slots) {
       const loopIds = new Set(store.getLoops().map((l) => l.id));
       const schedule = store.getSchedule();
@@ -420,7 +454,24 @@ export function createManager({ store, now = () => new Date(), timing = {}, driv
   manager.scheduler = createScheduler({
     store,
     now,
-    start: async (loopId) => manager.startLoop(loopId, { trigger: 'schedule' }),
+    each: () => alerts.due(),
+    start: async (loopId) => {
+      try {
+        const run = manager.startLoop(loopId, { trigger: 'schedule' });
+        alerts.aboutRun('scheduleStart', run);
+        return run;
+      } catch (error) {
+        // A loop that was meant to start and did not is worth knowing about, so it is told with the errors.
+        const loop = store.getLoops().find((l) => l.id === loopId);
+        alerts.raise('error', {
+          loopId,
+          loopName: loop?.name || '',
+          title: `${loop?.name || '예약한 루프'} · 예약 시작 못 함`,
+          text: `예약한 시간에 시작하지 못했습니다. ${error instanceof UserError ? error.message : '프로그램 안에서 오류가 났습니다.'}`,
+        });
+        throw error;
+      }
+    },
   });
 
   return manager;

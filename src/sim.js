@@ -187,3 +187,69 @@ export function createSimDriver({ delayMs = 1500 } = {}) {
     },
   };
 }
+
+// Made-up file contents for practice mode, so the "변경 내용 보기" screen has something to show.
+const FORM_1 = [
+  "import { MESSAGES } from './messages.js';",
+  '',
+  '// 가입 양식에서 이름을 읽습니다.',
+  'export function readForm(input) {',
+  '  const name = input.name.trim();',
+  '  return { name, ok: name.length > 0, message: MESSAGES.done };',
+  '}',
+  '',
+].join('\n');
+
+const FORM_2 = [
+  "import { MESSAGES } from './messages.js';",
+  '',
+  '// 가입 양식에서 이름을 읽습니다.',
+  'export function readForm(input) {',
+  "  const raw = typeof input?.name === 'string' ? input.name : '';",
+  '  const name = raw.trim();',
+  '  if (name.length === 0) {',
+  '    return { name, ok: false, message: MESSAGES.empty };',
+  '  }',
+  '  return { name, ok: true, message: MESSAGES.done };',
+  '}',
+  '',
+].join('\n');
+
+const MESSAGES_0 = ['export const MESSAGES = {', "  done: '저장했습니다.',", '};', ''].join('\n');
+const MESSAGES_1 = ['export const MESSAGES = {', "  done: '저장했습니다.',", "  empty: '이름을 입력해 주세오.',", '};', ''].join('\n');
+const MESSAGES_3 = MESSAGES_1.replace('주세오', '주세요');
+
+const TEST_2 = [
+  "import assert from 'node:assert/strict';",
+  "import { test } from 'node:test';",
+  "import { readForm } from '../src/form.js';",
+  '',
+  "test('이름이 비어 있으면 받지 않는다', () => {",
+  "  assert.equal(readForm({ name: '  ' }).ok, false);",
+  '  assert.equal(readForm({}).ok, false);',
+  '});',
+  '',
+  "test('이름 앞뒤의 빈칸은 뗀다', () => {",
+  "  assert.equal(readForm({ name: ' 우철 ' }).name, '우철');",
+  '});',
+  '',
+].join('\n');
+
+/** The files 1번 "changed" in a practice round: [{ path, before, after }], null meaning the file is not there. */
+export function sampleChanges(round) {
+  if (round === 1) {
+    return [
+      { path: 'src/form.js', before: null, after: FORM_1 },
+      { path: 'src/messages.js', before: MESSAGES_0, after: MESSAGES_1 },
+    ];
+  }
+  if (round === 2) {
+    return [
+      { path: 'src/form.js', before: FORM_1, after: FORM_2 },
+      { path: 'test/form.test.js', before: null, after: TEST_2 },
+    ];
+  }
+  if (round === 3) return [{ path: 'src/messages.js', before: MESSAGES_1, after: MESSAGES_3 }];
+  const note = (n) => FORM_2.replace('// 가입 양식에서 이름을 읽습니다.', `// 가입 양식에서 이름을 읽습니다. (${n}번째 손봄)`);
+  return [{ path: 'src/form.js', before: round === 4 ? FORM_2 : note(round - 1), after: note(round) }];
+}

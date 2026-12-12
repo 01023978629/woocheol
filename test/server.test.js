@@ -195,3 +195,58 @@ test('the page is told when something changes', async (t) => {
   assert.match(await seen, /event: change/);
   assert.equal((await fetch(`${base}/api/events`)).status, 401);
 });
+
+test('the changes of a round, the weekly summary and the alerts go through the API', async (t) => {
+  // Quiet hours off, so the alerts in this test do not depend on the hour it is run at.
+  const { call, store } = await serve(t, { settings: { alerts: { quiet: { on: false } } } });
+  const loop = (await call('POST', '/api/loops', { name: '가입 양식', goal: '가입 양식에 이름 확인을 넣어 줘', projectPath: '/practice/app' })).json;
+  const started = (await call('POST', `/api/loops/${loop.id}/start`)).json;
+  await until(async () => (await call('GET', `/api/runs/${started.id}`)).json.status === 'passed');
+
+  const changes = await call('GET', `/api/runs/${started.id}/changes/2`);
+  assert.equal(changes.status, 200);
+  assert.equal(changes.json.round, 2);
+  assert.equal(changes.json.changes.total, 2);
+  assert.equal(changes.json.findings.length, 2, 'what the reviewer wrote in round 1 comes with round 2');
+  assert.equal((await call('GET', `/api/runs/${started.id}/changes/7`)).status, 404);
+  assert.equal((await call('GET', '/api/runs/run-none/changes/1')).status, 404);
+
+  const all = await call('GET', '/api/summary');
+  assert.equal(all.status, 200);
+  assert.equal(all.json.week.runs, 1);
+  assert.equal(all.json.week.passed, 1);
+  assert.equal(all.json.days.length, 7);
+  assert.equal(all.json.perLoop[0].latest.id, started.id);
+  const one = await call('GET', `/api/summary?loop=${loop.id}`);
+  assert.equal(one.json.loopId, loop.id);
+  assert.equal((await call('GET', '/api/summary?loop=loop-none')).json.loopId, null, 'a loop that is not there means all loops');
+
+  let state = (await call('GET', '/api/state')).json;
+  assert.equal(state.alerts.items.length, 1);
+  assert.equal(state.alerts.items[0].title, '가입 양식 · 통과');
+  assert.equal(state.alerts.unread, 1);
+
+  const made = await call('POST', '/api/alerts/test');
+  assert.equal(made.status, 201);
+  assert.equal(made.json.kind, 'test');
+  assert.equal((await call('GET', '/api/state')).json.alerts.unread, 2);
+  assert.equal((await call('POST', '/api/alerts/seen')).json.unread, 0);
+  assert.equal((await call('GET', '/api/state')).json.alerts.items.length, 2);
+  assert.deepEqual((await call('DELETE', '/api/alerts')).json.items, []);
+
+  // Alert settings are saved a part at a time; the rest stays as it was.
+  const saved = await call('PUT', '/api/settings', { alerts: { events: { roundBack: true }, quiet: { on: true, end: 7 } } });
+  assert.equal(saved.json.alerts.events.roundBack, true);
+  assert.equal(saved.json.alerts.events.passed, true);
+  assert.deepEqual(saved.json.alerts.quiet, { on: true, start: 23, end: 7 });
+  assert.equal(saved.json.practice, true);
+  const other = await call('PUT', '/api/settings', { theme: 'light' });
+  assert.deepEqual(other.json.alerts, store.getSettings().alerts, 'saving something else leaves the alert settings alone');
+  assert.equal(other.json.alerts.events.roundBack, true);
+
+  // Without the token none of the new routes answer.
+  const { base } = await serve(t);
+  for (const [method, path] of [['GET', '/api/summary'], ['POST', '/api/alerts/test'], ['POST', '/api/alerts/seen'], ['DELETE', '/api/alerts']]) {
+    assert.equal((await fetch(base + path, { method })).status, 401, `${method} ${path}`);
+  }
+});

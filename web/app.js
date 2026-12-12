@@ -56,6 +56,9 @@
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
     swap: '<path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 12l4 4-4 4"/><path d="M21 16H7"/>',
+    file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+    chart: '<path d="M3 20h18"/><path d="M6 20v-8"/><path d="M12 20V5"/><path d="M18 20v-5"/>',
+    bell: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   };
   function icon(name, size = 16, cls = '') {
     return raw(
@@ -76,6 +79,11 @@
     confirm: null,
     check: null,
     checking: false,
+    changes: null,
+    stats: null,
+    statsTable: false,
+    alertMark: null,
+    alertsNewSince: null,
     drafts: {
       newLoop: null,
       sched: { loopId: null, days: [0, 1, 2, 3, 4], hour: 9 },
@@ -99,8 +107,15 @@
   }
 
   function route() {
-    const [name, arg] = location.hash.replace(/^#\/?/, '').split('/');
-    return { name: name || 'run', arg: arg ? decodeURIComponent(arg) : null };
+    const [name, ...rest] = location.hash.replace(/^#\/?/, '').split('/');
+    const [arg, arg2, arg3] = rest.map((part) => {
+      try {
+        return decodeURIComponent(part);
+      } catch {
+        return part;
+      }
+    });
+    return { name: name || 'run', arg: arg || null, arg2: arg2 || null, arg3: arg3 || null };
   }
 
   function currentLoop() {
@@ -145,6 +160,76 @@
     return json;
   }
 
+  /** What only one screen needs is fetched when that screen is open. */
+  async function loadPage() {
+    const r = route();
+    if (r.name === 'changes' && r.arg && r.arg2) {
+      const key = `${r.arg}/${r.arg2}`;
+      try {
+        const data = await api('GET', `/api/runs/${encodeURIComponent(r.arg)}/changes/${encodeURIComponent(r.arg2)}`);
+        S.changes = { ...data, key };
+      } catch (error) {
+        S.changes = { key, error: error.message };
+      }
+    } else {
+      S.changes = null;
+    }
+    if (r.name === 'stats') {
+      const key = r.arg || '';
+      try {
+        const data = await api('GET', `/api/summary${key ? `?loop=${encodeURIComponent(key)}` : ''}`);
+        S.stats = { ...data, key };
+      } catch (error) {
+        S.stats = { key, error: error.message };
+      }
+    } else {
+      S.stats = null;
+    }
+  }
+
+  /** Whether this browser lets a page raise the computer's own notifications: 'granted', 'denied', 'default' or 'unsupported'. */
+  const noticeState = () => (typeof window.Notification === 'function' ? window.Notification.permission : 'unsupported');
+
+  /**
+   * Looks at the alerts that came with the state. Alerts that arrived since the last look are shown as a
+   * message on the page and, when the person switched that on, handed to the computer's notifications.
+   */
+  function noteAlerts() {
+    const box = S.data.alerts;
+    if (S.alertMark === null) {
+      // The first look: what is already there is old news.
+      S.alertMark = S.data.now;
+    } else {
+      const fresh = box.items.filter((a) => a.showAt > S.alertMark);
+      if (fresh.length) {
+        S.alertMark = fresh[0].showAt;
+        const text = fresh.length === 1 ? `${fresh[0].title}. ${fresh[0].text}` : `새 알림 ${fresh.length}개. 가장 최근: ${fresh[0].title}`;
+        S.toast = { text, err: false };
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => {
+          S.toast = null;
+          render();
+        }, 6000);
+        if (S.data.settings.alerts.desktop && noticeState() === 'granted') {
+          for (const a of fresh.slice(0, 3).reverse()) {
+            try {
+              new window.Notification(a.title, { body: a.text, tag: a.id });
+            } catch {
+              // the browser would not show it; the page still does
+            }
+          }
+        }
+      }
+    }
+    if (route().name === 'alerts') {
+      // Opening the alerts screen counts as having seen them; what was new stays marked while the screen is open.
+      if (S.alertsNewSince === null) S.alertsNewSince = box.seenAt || '';
+      if (box.unread > 0) api('POST', '/api/alerts/seen').catch(() => {});
+    } else {
+      S.alertsNewSince = null;
+    }
+  }
+
   let loading = false;
   let again = false;
   async function refresh() {
@@ -156,6 +241,7 @@
     try {
       S.data = await api('GET', '/api/state');
       S.loadError = null;
+      noteAlerts();
       const id = wantedRunId();
       if (id) {
         try {
@@ -166,6 +252,7 @@
       } else {
         S.run = null;
       }
+      await loadPage();
     } catch (error) {
       S.loadError = error.message === 'Failed to fetch' || error.name === 'TypeError' ? '프로그램과 연결이 끊겼습니다. 루프 AI가 켜져 있는지 확인해 주세요.' : error.message;
     }
@@ -285,8 +372,10 @@
       ['run', '#/run', 'play', '루프 실행'],
       ['schedule', '#/schedule', 'cal', '요일·시간 예약'],
       ['history', '#/history', 'clock', '실행 기록'],
+      ['alerts', '#/alerts', 'bell', '알림 설정'],
       ['connect', '#/connect', 'link', '연결 설정'],
     ];
+    const unread = d.alerts.unread;
     const project = (shown && shown.projectPath) || d.settings.defaultProject;
     const agentLine = (key, n) => html`<div class="agent-line">
       <b class="num ${key}">${n}</b><span>${LABEL[key]} · ${d.settings.practice ? '연습 모드' : d.settings.agents[key].model || '모델을 정하지 않음'}</span>
@@ -301,7 +390,11 @@
           </div>
           <a class="new-loop" href="#/new"${flag('aria-current="page"', active === 'new')}>${icon('plus', 18)}<span>새 루프 만들기</span></a>
           <div class="nav">
-            ${nav.map(([key, href, ic, label]) => html`<a href="${href}"${flag('aria-current="page"', active === key)}>${icon(ic, 18)}<span>${label}</span></a>`)}
+            ${nav.map(
+              ([key, href, ic, label]) => html`<a href="${href}"${flag('aria-current="page"', active === key)}>
+                ${icon(ic, 18)}<span>${label}</span>${key === 'alerts' && unread > 0 ? html`<span class="count" aria-label="새 알림 ${unread}개">${unread > 99 ? '99+' : unread}</span>` : ''}
+              </a>`,
+            )}
           </div>
           ${loops.length
             ? html`<div class="nav loops">
@@ -439,16 +532,20 @@
           : b.state === 'error'
             ? html`<p class="soft">오류로 끝나지 못했습니다.</p>`
             : html`<p class="soft">아직 시작하지 않았습니다.</p>`;
+    const changesHref = `#/changes/${run.id}/${round.n}`;
+    const fileCells = (f) => html`<span class="path">${f.path}</span>
+      <span class="plus">${typeof f.added === 'number' ? `+${f.added}` : f.state === '??' || f.state === 'new' ? '새 파일' : ''}</span>
+      <span class="minus">${f.removed ? `−${f.removed}` : f.state === 'deleted' && typeof f.removed !== 'number' ? '지움' : ''}</span>`;
     const fileRows = files
       ? html`<div class="rows">
-          ${files.files.map(
-            (f) => html`<div class="file-row">
-              <span class="path">${f.path}</span>
-              <span class="plus">${typeof f.added === 'number' ? `+${f.added}` : f.state === '??' ? '새 파일' : ''}</span>
-              <span class="minus">${f.removed ? `−${f.removed}` : ''}</span>
-            </div>`,
+          ${files.files.map((f) =>
+            files.view
+              ? html`<a class="file-row" href="${changesHref}/${encodeURIComponent(f.path)}" aria-label="${f.path} 변경 내용 보기">${fileCells(f)}</a>`
+              : html`<div class="file-row">${fileCells(f)}</div>`,
           )}
           ${files.total > files.files.length ? html`<div class="placeholder">그 밖에 ${files.total - files.files.length}개가 더 있습니다.</div>` : ''}
+          ${files.view && files.total === 0 ? html`<div class="placeholder">이 라운드에서 바뀐 파일이 없습니다.</div>` : ''}
+          ${files.view && files.total > 0 ? html`<div class="acts"><a class="btn" href="${changesHref}">${icon('file', 18)}<span>변경 내용 보기</span></a></div>` : ''}
         </div>`
       : '';
     const prev = run.rounds[round.n - 2];
@@ -981,7 +1078,8 @@
     const failed = count((r) => r.status === 'error' || r.status === 'interrupted');
     const going = count((r) => ACTIVE.includes(r.status));
     const u = S.data.usage;
-    const tools = html`<span class="pill">최근 ${runs.length}번 · 통과 ${passed}번</span>`;
+    const tools = html`<span class="pill">최근 ${runs.length}번 · 통과 ${passed}번</span>
+      <a class="btn" href="#/stats">${icon('chart', 18)}<span>주간 요약</span></a>`;
     const body = html`<div class="body">
       <p class="soft">예약으로 돌았거나 직접 돌린 루프가 최근 순서로 쌓입니다.</p>
       <div class="stat-row">
@@ -1018,11 +1116,18 @@
 
   // ---------- 연결 설정 ----------
 
+  /** The connection screen edits a copy of the settings. Alert settings have a screen of their own and save as they are pressed. */
+  function settingsDraft(settings) {
+    const copy = JSON.parse(JSON.stringify(settings));
+    delete copy.alerts;
+    return copy;
+  }
+
   function viewConnect() {
-    if (!S.drafts.settings) S.drafts.settings = JSON.parse(JSON.stringify(S.data.settings));
+    if (!S.drafts.settings) S.drafts.settings = settingsDraft(S.data.settings);
     const d = S.drafts.settings;
     const saved = S.data.settings;
-    const dirty = JSON.stringify({ ...d, theme: 0 }) !== JSON.stringify({ ...saved, theme: 0 });
+    const dirty = JSON.stringify({ ...d, theme: 0 }) !== JSON.stringify({ ...settingsDraft(saved), theme: 0 });
     const c = S.check;
     const statusPill = d.practice
       ? html`<span class="pill">연습 모드</span>`
@@ -1129,6 +1234,448 @@
     return frame('connect', header(projectEyebrow(saved.defaultProject), '연결 설정', tools), body);
   }
 
+  // ---------- 변경 내용 보기 ----------
+
+  const SKIP_WORDS = {
+    binary: '글자로 된 파일이 아니라서 내용을 보여 주지 않습니다.',
+    big: '파일이 커서 내용을 보여 주지 않습니다.',
+    link: '다른 곳을 가리키는 링크 파일이라 내용을 읽지 않았습니다.',
+    folder: '폴더라서 내용을 보여 주지 않습니다.',
+    outside: '프로젝트 폴더 밖이라 읽지 않았습니다.',
+  };
+  const FILE_STATE = { new: '새 파일', deleted: '지운 파일' };
+
+  function countText(f) {
+    return typeof f.added === 'number' ? `+${f.added} −${f.removed}` : FILE_STATE[f.state] || '바뀜';
+  }
+
+  function diffTable(hunk, label) {
+    const side = (n, text, kind) =>
+      text === null || text === undefined
+        ? html`<td class="ln"></td><td class="sign"></td><td class="code none"></td>`
+        : html`<td class="ln">${n}</td><td class="sign">${kind === 'del' ? '−' : kind === 'add' ? '+' : ''}</td><td class="code ${kind}">${text}</td>`;
+    return html`<div class="diff-wrap">
+      <table class="diff" aria-label="${label}">
+        <thead>
+          <tr>
+            <th colspan="3" scope="col">바뀌기 전 <span>${hunk.removed ? `지운 줄 ${hunk.removed}개 · − 표시` : '지운 줄 없음'}</span></th>
+            <th colspan="3" scope="col">바뀐 뒤 <span>${hunk.added ? `더한 줄 ${hunk.added}개 · + 표시` : '더한 줄 없음'}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${hunk.rows.map((row) => html`<tr>${side(row.ln, row.lt, row.same ? 'same' : 'del')}${side(row.rn, row.rt, row.same ? 'same' : 'add')}</tr>`)}
+        </tbody>
+      </table>
+    </div>`;
+  }
+
+  function fileBody(file) {
+    const head = html`<div class="panel-head">
+      <h2 class="path-title">${file.path}</h2>
+      <span class="small dim">${FILE_STATE[file.state] ? `${FILE_STATE[file.state]} · ` : ''}${countText(file)}</span>
+    </div>`;
+    if (file.skipped) return html`${head}<div class="placeholder">${SKIP_WORDS[file.skipped] || '내용을 보여 주지 않습니다.'}</div>`;
+    if (!file.hunks.length) {
+      return html`${head}<div class="placeholder">${file.cut ? '바뀐 줄이 너무 많아 여기에 다 보여 주지 못합니다. 파일을 직접 열어 확인해 주세요.' : '줄 끝 표시처럼 눈에 보이지 않는 것만 바뀌었습니다.'}</div>`;
+    }
+    return html`${head}
+      ${file.hunks.map(
+        (hunk, i) => html`<div class="hunk">
+          <div class="hunk-head">
+            <b>이 부분 +${hunk.added} −${hunk.removed}</b>
+            <span>${hunk.bStart || hunk.aStart}번째 줄부터 · 바뀐 곳 ${file.hunks.length}곳 가운데 ${i + 1}곳</span>
+          </div>
+          ${diffTable(hunk, `${file.path} 바뀐 곳 ${i + 1}`)}
+        </div>`,
+      )}
+      ${file.cut ? html`<div class="placeholder">바뀐 곳이 더 있지만 너무 많아 여기까지만 보여 줍니다.</div>` : ''}
+      <p class="small soft">같은 줄에 나란히 놓았습니다. 한쪽이 비어 있으면 그쪽에는 해당하는 줄이 없다는 뜻입니다.</p>`;
+  }
+
+  function viewChanges() {
+    const r = route();
+    const c = S.changes;
+    if (!c || c.key !== `${r.arg}/${r.arg2}` || c.error) {
+      const text = c && c.error && c.key === `${r.arg}/${r.arg2}` ? c.error : '변경 내용을 여는 중입니다.';
+      return frame('run', header('루프 실행', '변경 내용 보기', html`<a class="btn" href="#/run">루프 실행으로</a>`), html`<div class="body"><p class="soft">${text}</p></div>`);
+    }
+    const loop = S.data.loops.find((l) => l.id === c.run.loopId);
+    const backHref = loop ? `#/run/${loop.id}` : `#/record/${c.run.id}`;
+    const base = `#/changes/${c.run.id}`;
+    const kept = c.changes;
+    const files = kept ? kept.files : [];
+    const chosen = files.find((f) => f.path === r.arg3) || files[0] || null;
+    const added = files.reduce((sum, f) => sum + (f.added || 0), 0);
+    const removed = files.reduce((sum, f) => sum + (f.removed || 0), 0);
+    const builder = c.agents.builder.key;
+    const reviewer = c.agents.reviewer.key;
+
+    const tools = html`${kept ? html`<span class="pill">${icon('file', 14)}<span>바뀐 파일 ${kept.total}개 · +${added} −${removed}</span></span>` : ''}
+      <a class="btn" href="${backHref}">${loop ? '루프 실행으로' : '실행 기록으로'}</a>`;
+
+    const rounds = html`<div class="rounds" role="group" aria-label="라운드 고르기">
+      ${c.rounds.map(
+        (item) => html`<a class="round-btn" href="${base}/${item.n}"${flag('aria-current="page"', item.n === c.round)}>
+          ${icon('file', 16)}<b>라운드 ${item.n}</b> <span>${item.total === null ? (item.done ? '기록 없음' : '만드는 중') : `파일 ${item.total}개`}</span>
+        </a>`,
+      )}
+    </div>`;
+
+    const why =
+      c.round > 1
+        ? html`<section class="panel" aria-labelledby="chg-why">
+            <h2 id="chg-why" class="${reviewer}">2 · ${LABEL[reviewer].toUpperCase()}가 라운드 ${c.round - 1}에서 적은 고칠 점</h2>
+            <div class="rows">
+              ${c.findings.length
+                ? c.findings.map(
+                    (f, i) => html`<div class="finding">
+                      <span class="n">${i + 1}</span>
+                      <span class="what">${f.text}${f.file ? html`<span class="where">${f.file}</span>` : ''}</span>
+                    </div>`,
+                  )
+                : html`<div class="placeholder">적힌 고칠 점이 없습니다.</div>`}
+            </div>
+          </section>`
+        : html`<section class="panel" aria-labelledby="chg-why">
+            <h2 id="chg-why">목표</h2>
+            <p class="reply">${c.run.goal}</p>
+          </section>`;
+    const how = html`<section class="panel" aria-labelledby="chg-how">
+      <h2 id="chg-how" class="${builder}">1 · ${LABEL[builder].toUpperCase()}가 라운드 ${c.round}에서 ${c.round > 1 ? '고친 방법' : '만든 내용'}</h2>
+      ${c.builderDone ? longText(c.reply || '요약 없이 끝났습니다.') : html`<p class="soft">아직 만드는 중입니다.</p>`}
+    </section>`;
+
+    let notes = '';
+    if (kept) {
+      const list = [];
+      if (kept.practice) list.push('연습 모드라 보기로 꾸민 변경 내용입니다. 실제 파일은 바뀌지 않았습니다.');
+      if (kept.sinceCommit) list.push('이 라운드를 시작할 때의 모습이 남아 있지 않아, 마지막 커밋과 견준 내용입니다.');
+      if (kept.total > files.length) list.push(`바뀐 파일이 많아 ${files.length}개까지만 보여 줍니다. 그 밖에 ${kept.total - files.length}개가 더 있습니다.`);
+      if (kept.more > 0) list.push('마지막 커밋과 다른 파일이 아주 많아 일부만 살펴봤습니다.');
+      notes = list.map((text) => html`<p class="small soft">${text}</p>`);
+    }
+
+    let main;
+    if (!kept) {
+      main = html`<section class="panel">
+        <p class="big">${c.builderDone ? '이 라운드의 변경 내용이 남아 있지 않습니다' : '1번이 아직 만드는 중입니다'}</p>
+        <p>${c.builderDone ? '프로젝트 폴더를 git으로 관리하지 않으면 바뀐 내용을 견주어 볼 수 없습니다. 이 기능이 생기기 전에 돌린 실행도 여기에 나오지 않습니다.' : '1번의 차례가 끝나면 바뀐 내용이 여기에 나옵니다.'}</p>
+      </section>`;
+    } else if (!files.length) {
+      main = html`<section class="panel"><p class="big">이 라운드에서 바뀐 파일이 없습니다</p><p>1번이 파일을 고치지 않고 차례를 마쳤습니다.</p></section>`;
+    } else {
+      main = html`<nav class="tabs" aria-label="바뀐 파일">
+          ${files.map(
+            (f) => html`<a class="tab" href="${base}/${c.round}/${encodeURIComponent(f.path)}"${flag('aria-current="true"', f === chosen)}>${f.path} <span>${countText(f)}</span></a>`,
+          )}
+        </nav>
+        <section class="panel" aria-label="${chosen.path}">${fileBody(chosen)}</section>`;
+    }
+
+    const body = html`<div class="body">
+      <p class="soft">${c.run.loopName} · 라운드 ${c.round}${c.run.practice ? ' · 연습 모드' : ''}</p>
+      ${rounds}
+      <div class="grid-2">${why}${how}</div>
+      ${notes}${main}
+    </div>`;
+    return frame('run', header(projectEyebrow(c.run.projectPath), '변경 내용 보기', tools), body);
+  }
+
+  // ---------- 주간 요약 ----------
+
+  /** Rounds per day as columns: one neutral series, a hairline grid, and a readout that shows on hover and on focus. */
+  function dayChart(days) {
+    const H = 236;
+    const TOP = 66;
+    const BASE = 188;
+    const TIP_W = 172;
+    const max = Math.max(0, ...days.map((d) => d.rounds));
+    const step = max <= 4 ? 1 : max <= 10 ? 2 : max <= 25 ? 5 : max <= 50 ? 10 : Math.ceil(max / 50) * 10;
+    const top = Math.max(step, Math.ceil(max / step) * step);
+    const y = (v) => Math.round((BASE - (v / top) * (BASE - TOP)) * 10) / 10;
+    const ticks = [];
+    for (let v = 0; v <= top; v += step) ticks.push(v);
+    const slot = 100 / days.length;
+    const peaks = days.filter((d) => max > 0 && d.rounds === max).length;
+
+    const cols = days.map((d, i) => {
+      const topY = y(d.rounds);
+      const r = Math.min(4, BASE - topY);
+      // Rounded at the data end, square on the baseline.
+      const bar = d.rounds > 0 ? html`<path class="bar" d="M-12,${BASE} V${topY + r} Q-12,${topY} ${-12 + r},${topY} H${12 - r} Q12,${topY} 12,${topY + r} V${BASE} Z"/>` : '';
+      const cap = d.rounds === max && max > 0 && peaks <= 2 ? html`<text class="cap" x="0" y="${topY - 7}" text-anchor="middle">${d.rounds}</text>` : '';
+      const tipAt = i === 0 ? ['0', 0] : i === days.length - 1 ? ['100%', -TIP_W] : ['50%', -TIP_W / 2];
+      return html`<svg x="${(slot * i).toFixed(3)}%" width="${slot.toFixed(3)}%" height="${H}">
+        <g class="col" tabindex="0" role="img" aria-label="${d.label}, 라운드 ${d.rounds}, 실행 ${d.runs}번">
+          <rect class="hit" x="0" y="0" width="100%" height="${H}"/>
+          <svg x="50%">
+            ${bar}${cap}
+            <text class="xl${d.today ? ' today' : ''}" x="0" y="${BASE + 20}" text-anchor="middle">${d.weekday}</text>
+            <text class="xs" x="0" y="${BASE + 38}" text-anchor="middle">${d.today ? '오늘' : `${d.dayOfMonth}일`}</text>
+          </svg>
+          <svg x="${tipAt[0]}">
+            <g class="tip" transform="translate(${tipAt[1]},2)">
+              <rect class="tip-box" x="0.5" y="0.5" width="${TIP_W - 1}" height="45" rx="8"/>
+              <text class="tip-v" x="11" y="20">라운드 ${d.rounds}</text>
+              <text class="tip-l" x="11" y="37">${d.label} · 실행 ${d.runs}번</text>
+            </g>
+          </svg>
+        </g>
+      </svg>`;
+    });
+
+    return html`<div class="chart-wrap">
+      <svg class="chart" width="100%" height="${H}" role="group" aria-label="요일별 라운드 그림. 날마다 돈 라운드 수입니다.">
+        ${ticks.map(
+          (v) => html`<line class="grid" x1="0" x2="100%" y1="${y(v)}" y2="${y(v)}"/>
+            <text class="tick" x="0" y="${y(v) - 5}">${v}</text>`,
+        )}
+        ${cols}
+      </svg>
+    </div>`;
+  }
+
+  function dayTable(days) {
+    return html`<div class="table-wrap">
+      <table class="table slim" aria-label="요일별 라운드와 실행">
+        <thead><tr><th scope="col">날짜</th><th scope="col">라운드</th><th scope="col">실행</th></tr></thead>
+        <tbody>
+          ${days.map((d) => html`<tr><td>${d.label}${d.today ? ' · 오늘' : ''}</td><td class="mono">${d.rounds}</td><td class="mono">${d.runs}번</td></tr>`)}
+        </tbody>
+      </table>
+    </div>`;
+  }
+
+  function reasonRows(reasons) {
+    if (!reasons.length) return html`<div class="placeholder">되돌아가거나 멈춘 적이 없습니다.</div>`;
+    const max = reasons[0].count;
+    return html`<div class="rows">
+      ${reasons.map((reason) => {
+        const width = Math.max(2, Math.round((reason.count / max) * 82 * 10) / 10);
+        return html`<div class="reason">
+          <span class="name">${reason.label}</span>
+          <svg class="hbar" width="100%" height="16" role="img" aria-label="${reason.count}번">
+            <rect class="bar" x="0" y="2" width="${width}%" height="12" rx="4"/>
+            <rect class="bar" x="0" y="2" width="4" height="12"/>
+            <text class="cap" x="${width}%" dx="8" y="13">${reason.count}번</text>
+          </svg>
+          <span class="small soft">${reason.loops.map((l) => `${l.name} ${l.count}번`).join(' · ')}</span>
+        </div>`;
+      })}
+    </div>`;
+  }
+
+  function viewStats() {
+    const r = route();
+    const st = S.stats;
+    const backTool = html`<a class="btn" href="#/history">실행 기록으로</a>`;
+    if (!st || st.key !== (r.arg || '') || st.error) {
+      const text = st && st.error ? st.error : '주간 요약을 여는 중입니다.';
+      return frame('history', header('실행 기록', '주간 요약', backTool), html`<div class="body"><p class="soft">${text}</p></div>`);
+    }
+    const w = st.week;
+    const b = st.before;
+    const loops = S.data.loops;
+    const picked = loops.find((l) => l.id === st.loopId) || null;
+
+    const runsDelta = w.runs === b.runs ? '지난주와 같음' : `지난주보다 ${Math.abs(w.runs - b.runs)}번 ${w.runs > b.runs ? '많음' : '적음'}`;
+    let avgDelta = '';
+    if (w.avgRounds !== null && b.avgRounds !== null) {
+      const diff = Math.round((w.avgRounds - b.avgRounds) * 10) / 10;
+      avgDelta = diff === 0 ? '지난주와 같음' : `지난주보다 ${Math.abs(diff)} 라운드 ${diff > 0 ? '더 걸림' : '덜 걸림'}`;
+    } else if (w.avgRounds !== null) {
+      avgDelta = '지난주에는 통과가 없었음';
+    } else {
+      avgDelta = '통과한 실행이 없음';
+    }
+    const kinds = [`한도 ${w.stopKinds.limit}번`, `오류 ${w.stopKinds.error}번`];
+    if (w.stopKinds.manual) kinds.push(`직접 ${w.stopKinds.manual}번`);
+    if (w.stopKinds.off) kinds.push(`꺼짐 ${w.stopKinds.off}번`);
+    const tile = (label, value, delta) => html`<div class="tile"><span class="label">${label}</span><span class="value">${value}</span><span class="delta">${delta}</span></div>`;
+
+    const tools = html`<span class="pill">${icon('cal', 14)}<span>${st.range.label}</span></span>${backTool}`;
+    const body = html`<div class="body">
+      <div class="chips" role="group" aria-label="루프 고르기">
+        <a class="chip" href="#/stats"${flag('aria-current="true"', !st.loopId)}>전체</a>
+        ${loops.map((l) => html`<a class="chip" href="#/stats/${l.id}"${flag('aria-current="true"', st.loopId === l.id)}>${l.name}</a>`)}
+      </div>
+      <p class="small soft">최근 7일을 그 앞 7일과 견줍니다. 지난주는 ${b.label}입니다.${st.leftOut ? ` 연습 모드로 돌린 ${st.leftOut}번은 세지 않았습니다.` : ''}</p>
+      <div class="tiles">
+        ${tile('실행', `${w.runs}번`, runsDelta)}
+        ${tile('통과', `${w.passed}번`, w.ended ? `끝난 ${w.ended}번 중 ${w.passPercent}%` : '끝난 실행이 없음')}
+        ${tile('통과까지 평균', w.avgRounds !== null ? `${w.avgRounds} 라운드` : '없음', avgDelta)}
+        ${tile('멈춤', `${w.stops}번`, kinds.join(' · '))}
+      </div>
+      <div class="grid-2">
+        <section class="panel" aria-labelledby="st-days">
+          <div class="panel-head">
+            <h2 id="st-days">요일별 라운드</h2>
+            <button class="link-btn" type="button" data-act="statsTable" aria-pressed="${S.statsTable}">${S.statsTable ? '그림으로 보기' : '표로 보기'}</button>
+          </div>
+          <p class="small soft">최근 7일 동안 모두 ${w.rounds} 라운드를 돌았습니다.</p>
+          ${S.statsTable ? dayTable(st.days) : dayChart(st.days)}
+        </section>
+        <section class="panel" aria-labelledby="st-why">
+          <h2 id="st-why">되돌아가거나 멈춘 이유</h2>
+          <p class="small soft">실행 한 번에 이유 하나씩 셉니다.</p>
+          ${reasonRows(st.reasons)}
+        </section>
+      </div>
+      <section class="panel" aria-labelledby="st-note">
+        <h2 id="st-note">살펴볼 점</h2>
+        <p>${st.notable}</p>
+      </section>
+      <section class="panel" aria-labelledby="st-loops">
+        <h2 id="st-loops">루프별 · ${picked ? picked.name : '모든 루프'}</h2>
+        ${st.perLoop.length
+          ? html`<div class="table-wrap">
+              <table class="table">
+                <thead><tr><th scope="col">루프</th><th scope="col">실행</th><th scope="col">통과</th><th scope="col">통과까지 평균</th><th scope="col">멈춤</th><th scope="col">최근 결과</th><th scope="col">보기</th></tr></thead>
+                <tbody>
+                  ${st.perLoop.map((row) => {
+                    const words = runWords(row.latest);
+                    return html`<tr>
+                      <td><b>${row.name}</b>${row.exists ? '' : html` <span class="tag">지운 루프</span>`}${row.schedule ? html`<div class="small dim">${row.schedule}</div>` : ''}</td>
+                      <td class="mono">${row.runs}번</td>
+                      <td class="mono">${row.passed}번</td>
+                      <td class="mono">${row.avgRounds !== null ? `${row.avgRounds} 라운드` : '없음'}</td>
+                      <td class="mono">${row.stops}번</td>
+                      <td><span class="result${words.err ? ' err' : ''}">${icon(words.icon, 14, words.pulse ? 'pulse' : '')}${words.short}</span></td>
+                      <td>${row.latest ? html`<a href="#/record/${row.latest.id}" aria-label="${row.name} 최근 기록 보기">기록 보기</a>` : ''}</td>
+                    </tr>`;
+                  })}
+                </tbody>
+              </table>
+            </div>`
+          : html`<div class="placeholder">아직 루프가 없습니다.</div>`}
+      </section>
+    </div>`;
+    return frame('history', header(`${projectEyebrow(S.data.settings.defaultProject)} · 실행 기록`, '주간 요약', tools), body);
+  }
+
+  // ---------- 알림 설정 ----------
+
+  const ALERT_EVENTS = [
+    ['passed', '통과했을 때', '루프가 끝나 확인만 하면 될 때'],
+    ['stopped', '멈춤 조건에 걸려 멈췄을 때', '횟수, 사용량 상한, 줄지 않는 고칠 점'],
+    ['error', '오류로 멈췄을 때', '연결 끊김이나 사용 한도로 멈췄을 때, 예약한 루프가 시작하지 못했을 때'],
+    ['needsInput', '답을 기다릴 때', '에이전트가 물어본 것이 있어 T3 Code에서 답해야 할 때'],
+    ['scheduleStart', '예약한 루프가 시작할 때', '요일·시간 예약에 넣은 루프가 돌기 시작할 때'],
+    ['roundBack', '라운드가 되돌아갈 때마다', '2번이 고칠 점을 적어 1번에게 되돌릴 때'],
+  ];
+  const ALERT_ICONS = { passed: 'check', stopped: 'square', error: 'warn', needsInput: 'dot', scheduleStart: 'cal', roundBack: 'back', test: 'bell' };
+
+  function alertRow(a, isNew, sample) {
+    return html`<div class="alert-row${a.kind === 'error' ? ' err' : ''}">
+      ${icon(ALERT_ICONS[a.kind] || 'bell', 18)}
+      <div class="alert-body">
+        <div><b>${a.title}</b>${isNew ? html` <span class="tag">새 알림</span>` : ''}${sample ? html` <span class="tag">보기</span>` : ''}</div>
+        <div class="soft">${a.text}</div>
+        ${sample ? '' : html`<div class="small dim">${when(a.at)}${a.runId ? html` · <a href="#/record/${a.runId}">기록 보기</a>` : ''}</div>`}
+      </div>
+    </div>`;
+  }
+
+  function viewAlerts() {
+    const prefs = S.data.settings.alerts;
+    const box = S.data.alerts;
+    const on = ALERT_EVENTS.filter(([kind]) => prefs.events[kind]).length;
+    const hours = Array.from({ length: 24 }, (_, h) => h);
+    const q = prefs.quiet;
+    const notice = noticeState();
+
+    const quietText = !q.on
+      ? '조용한 시간을 쓰지 않습니다. 알림은 생기는 대로 알립니다.'
+      : q.start === q.end
+        ? '시작과 끝이 같아 조용한 시간이 없습니다. 알림은 생기는 대로 알립니다.'
+        : `${pad(q.start)}:00부터 ${pad(q.end)}:00까지는 알림을 모아 두었다가 ${pad(q.end)}:00에 한꺼번에 알립니다. 예약한 루프는 조용한 시간에도 그대로 돕니다. 알림만 미룹니다.`;
+
+    let desktop;
+    if (notice === 'unsupported') {
+      desktop = html`<p class="small soft">이 브라우저는 컴퓨터 알림을 지원하지 않습니다.</p>`;
+    } else if (prefs.desktop && notice === 'granted') {
+      desktop = html`<p class="small soft">켜져 있습니다. 이 화면을 브라우저에 열어 둔 동안, 컴퓨터의 알림으로도 알립니다.</p>
+        <div class="acts"><button class="btn" type="button" data-act="desktopOff">컴퓨터 알림 끄기</button></div>`;
+    } else if (prefs.desktop) {
+      desktop = html`<p class="small soft">켜 두었지만 이 브라우저에서는 알림이 허용되어 있지 않습니다.</p>
+        <div class="acts">
+          <button class="btn" type="button" data-act="desktopOn">이 브라우저에서 허용하기</button>
+          <button class="btn quiet" type="button" data-act="desktopOff">컴퓨터 알림 끄기</button>
+        </div>`;
+    } else {
+      desktop = html`<p class="small soft">이 화면을 브라우저에 열어 둔 동안, 컴퓨터의 알림으로도 알립니다. 켤 때 브라우저가 허용할지 한 번 묻습니다.</p>
+        <div class="acts"><button class="btn" type="button" data-act="desktopOn">컴퓨터 알림 켜기</button></div>`;
+    }
+
+    const hourSelect = (id, label, which) => html`<div class="field">
+      <label for="${id}">${label}</label>
+      <select class="select" id="${id}" data-commit="quietHour" data-arg="${which}"${flag('disabled', !q.on)}>
+        ${hours.map((h) => html`<option value="${h}"${flag('selected', q[which] === h)}>${pad(h)}:00</option>`)}
+      </select>
+    </div>`;
+
+    const tools = html`<span class="pill">${icon('bell', 14)}<span>알림 ${on}가지 켜짐</span></span>`;
+    const body = html`<div class="body">
+      <p class="soft">루프를 지켜보지 않아도, 끝나거나 멈추면 알려 드립니다.</p>
+      <div class="grid-2">
+        <section class="panel" aria-labelledby="al-when">
+          <h2 id="al-when">언제 알릴까요</h2>
+          ${ALERT_EVENTS.map(
+            ([kind, label, sub]) => html`<label class="check">
+              <input type="checkbox" data-commit="alertEvent" data-arg="${kind}"${flag('checked', prefs.events[kind])}>
+              <span><b>${label}</b><span class="sub">${sub}</span></span>
+            </label>`,
+          )}
+        </section>
+        <div class="stack">
+          <section class="panel" aria-labelledby="al-where">
+            <h2 id="al-where">어디로 알릴까요</h2>
+            <div class="setting">
+              <div><b>이 프로그램 안</b> <span class="small soft">메뉴의 알림 설정 옆 숫자와 화면 아래쪽 안내로 알립니다</span></div>
+              <span class="tag">항상 켜짐</span>
+            </div>
+            <div class="where">
+              <b>컴퓨터 알림</b>
+              ${desktop}
+            </div>
+            <p class="small dim">휴대폰 알림과 메일은 이 버전에 없습니다. 이 프로그램은 이 컴퓨터 안에서만 돌고, 밖으로 내보내는 길을 두지 않았습니다.</p>
+          </section>
+          <section class="panel" aria-labelledby="al-quiet">
+            <h2 id="al-quiet">조용한 시간</h2>
+            <label class="check"><input type="checkbox" data-commit="quietOn"${flag('checked', q.on)}><span>조용한 시간 쓰기</span></label>
+            <div class="acts">
+              ${hourSelect('al-start', '시작', 'start')}
+              ${hourSelect('al-end', '끝', 'end')}
+            </div>
+            <p class="small soft">${quietText}</p>
+          </section>
+        </div>
+      </div>
+      <section class="panel" aria-labelledby="al-sample">
+        <div class="panel-head">
+          <h2 id="al-sample">이렇게 옵니다</h2>
+          <button class="btn" type="button" data-act="testAlert"${flag('disabled', S.busy)}>시험 알림 보내기</button>
+        </div>
+        <div class="rows">
+          ${alertRow({ kind: 'passed', title: '비밀번호 찾기 추가 · 통과', text: '라운드 3에서 통과했습니다. 확인만 하면 됩니다.' }, false, true)}
+          ${alertRow({ kind: 'stopped', title: '결제 오류 문구 정리 · 멈춤', text: '고칠 점이 줄지 않아 라운드 2에서 멈췄습니다.' }, false, true)}
+        </div>
+        <p class="small soft">시험 알림은 켜고 끈 것과 조용한 시간에 상관없이 바로 옵니다.</p>
+      </section>
+      <section class="panel" aria-labelledby="al-recent">
+        <div class="panel-head">
+          <h2 id="al-recent">최근 알림</h2>
+          ${box.items.length ? html`<button class="link-btn" type="button" data-act="clearAlerts">알림 모두 지우기</button>` : ''}
+        </div>
+        ${box.held > 0 ? html`<p class="small soft">조용한 시간이라 알림 ${box.held}개를 모아 두었습니다. ${when(box.nextRelease)}에 알립니다.</p>` : ''}
+        ${box.items.length
+          ? html`<div class="rows">${box.items.map((a) => alertRow(a, S.alertsNewSince !== null && a.showAt > S.alertsNewSince, false))}</div>`
+          : html`<div class="placeholder">아직 온 알림이 없습니다.</div>`}
+      </section>
+    </div>`;
+    return frame('alerts', header(projectEyebrow(S.data.settings.defaultProject), '알림 설정', tools), body);
+  }
+
   // ---------- drawing ----------
 
   function sameNode(a, b) {
@@ -1185,8 +1732,8 @@
     }
   }
 
-  const VIEWS = { run: viewRun, new: viewNew, schedule: viewSchedule, history: viewHistory, connect: viewConnect, record: viewRecord };
-  const TITLES = { run: '루프 실행', new: '새 루프 만들기', schedule: '요일·시간 예약', history: '실행 기록', connect: '연결 설정', record: '실행 기록' };
+  const VIEWS = { run: viewRun, new: viewNew, schedule: viewSchedule, history: viewHistory, connect: viewConnect, record: viewRecord, changes: viewChanges, stats: viewStats, alerts: viewAlerts };
+  const TITLES = { run: '루프 실행', new: '새 루프 만들기', schedule: '요일·시간 예약', history: '실행 기록', connect: '연결 설정', record: '실행 기록', changes: '변경 내용 보기', stats: '주간 요약', alerts: '알림 설정' };
 
   function render() {
     let markup;
@@ -1221,7 +1768,28 @@
       await api('PUT', '/api/schedule', { slots });
     }, text);
 
+  const saveAlertPrefs = (patch, text) => act(() => api('PUT', '/api/settings', { alerts: patch }), text);
+
   const ACTIONS = {
+    testAlert: () => act(() => api('POST', '/api/alerts/test')),
+    clearAlerts: () => act(() => api('DELETE', '/api/alerts'), '알림을 지웠습니다.'),
+    async desktopOn() {
+      if (noticeState() === 'unsupported') return;
+      let permission = window.Notification.permission;
+      if (permission === 'default') {
+        try {
+          permission = await window.Notification.requestPermission();
+        } catch {
+          permission = 'denied';
+        }
+      }
+      if (permission !== 'granted') {
+        toast('브라우저에서 알림이 막혀 있습니다. 주소창 옆의 사이트 설정에서 알림을 허용한 뒤 다시 눌러 주세요.', true);
+        return;
+      }
+      saveAlertPrefs({ desktop: true }, '컴퓨터 알림을 켰습니다.');
+    },
+    desktopOff: () => saveAlertPrefs({ desktop: false }, '컴퓨터 알림을 껐습니다.'),
     theme() {
       const theme = S.data.settings.theme === 'dark' ? 'light' : 'dark';
       S.data.settings.theme = theme;
@@ -1235,6 +1803,10 @@
     },
     round(arg) {
       S.round = Number(arg);
+      render();
+    },
+    statsTable() {
+      S.statsTable = !S.statsTable;
       render();
     },
     start: (id) => act(() => api('POST', `/api/loops/${id}/start`)),
@@ -1339,7 +1911,7 @@
     saveSettings() {
       act(async () => {
         const saved = await api('PUT', '/api/settings', S.drafts.settings);
-        S.drafts.settings = JSON.parse(JSON.stringify(saved));
+        S.drafts.settings = settingsDraft(saved);
         S.check = null;
       }, '저장했습니다.');
     },
@@ -1372,6 +1944,9 @@
       const [id, field] = el.dataset.arg.split(':');
       act(() => api('PUT', `/api/loops/${id}`, { [field]: el.checked }));
     },
+    alertEvent: (el) => saveAlertPrefs({ events: { [el.dataset.arg]: el.checked } }),
+    quietOn: (el) => saveAlertPrefs({ quiet: { on: el.checked } }),
+    quietHour: (el) => saveAlertPrefs({ quiet: { [el.dataset.arg]: Number(el.value) } }),
   };
 
   root.addEventListener('click', (event) => {
@@ -1405,11 +1980,14 @@
     if (event.key === 'Enter' && event.target.dataset && event.target.dataset.commit === 'saveGoal') event.target.blur();
   });
 
+  let lastScreen = route().name;
   window.addEventListener('hashchange', () => {
     S.confirm = null;
     const r = route();
     if (r.name !== 'connect') S.drafts.settings = null;
-    window.scrollTo(0, 0);
+    // Picking another file or round on the same screen keeps the place on the page.
+    if (r.name !== lastScreen) window.scrollTo(0, 0);
+    lastScreen = r.name;
     render();
     refresh();
   });

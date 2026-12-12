@@ -86,6 +86,7 @@ export function createApp({ manager, token = randomBytes(24).toString('hex') }) 
     const parts = path.split('/').filter(Boolean); // ['api', ...]
 
     if (method === 'GET' && path === '/api/state') return send(res, 200, manager.state());
+    if (method === 'GET' && path === '/api/summary') return send(res, 200, manager.summary(url.searchParams.get('loop')));
 
     if (method === 'GET' && path === '/api/events') {
       res.writeHead(200, {
@@ -107,6 +108,7 @@ export function createApp({ manager, token = randomBytes(24).toString('hex') }) 
     if (parts[1] === 'runs' && parts[2]) {
       const id = parts[2];
       if (method === 'GET' && parts.length === 3) return send(res, 200, manager.getRun(id));
+      if (method === 'GET' && parts.length === 5 && parts[3] === 'changes') return send(res, 200, manager.getChanges(id, parts[4]));
       if (method === 'POST' && parts.length === 4) {
         if (parts[3] === 'pause') return send(res, 200, manager.pauseRun(id));
         if (parts[3] === 'resume') return send(res, 200, manager.resumeRun(id));
@@ -130,6 +132,9 @@ export function createApp({ manager, token = randomBytes(24).toString('hex') }) 
       const body = await readBody(req);
       return send(res, 200, { slots: manager.setSchedule(body.slots) });
     }
+    if (method === 'POST' && path === '/api/alerts/seen') return send(res, 200, manager.alertsSeen());
+    if (method === 'POST' && path === '/api/alerts/test') return send(res, 201, manager.testAlert());
+    if (method === 'DELETE' && path === '/api/alerts') return send(res, 200, manager.clearAlerts());
     if (method === 'PUT' && path === '/api/settings') return send(res, 200, manager.saveSettings(await readBody(req)));
     if (method === 'POST' && path === '/api/check') {
       const body = await readBody(req);

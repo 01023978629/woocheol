@@ -283,9 +283,11 @@ export async function runLoop(run, ctx) {
       if (round.builder.state !== 'done') {
         await gate(run, ctx);
         const prev = run.rounds[round.n - 2];
+        // The folder is looked at before and after 1번's turn, so the screen can show what this round changed.
+        if (ctx.changes) await ctx.changes.before(run, round).catch(() => {});
         await turn(run, round, 'builder', ctx, builderPrompt(run, round, prev?.carry));
-        if (ctx.snapshotFiles) {
-          round.builder.files = await ctx.snapshotFiles(run.projectPath).catch(() => null);
+        if (ctx.changes) {
+          round.builder.files = await ctx.changes.after(run, round).catch(() => null);
           await ctx.save(run);
         }
       }

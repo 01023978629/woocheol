@@ -34,12 +34,14 @@ export function nextSlot(slots, from) {
   return null;
 }
 
-export function createScheduler({ store, now = () => new Date(), start }) {
+export function createScheduler({ store, now = () => new Date(), start, each = null }) {
   let timer = null;
 
   /** Looks at the clock once. Returns what it did, mainly so tests can see it. */
   async function tick() {
     const t = now();
+    // Anything else that goes by the clock, such as alerts held during quiet hours.
+    if (each) each(t);
     const key = slotKey(mondayIndex(t), t.getHours());
     const schedule = store.getSchedule();
     const loopId = schedule.slots[key];

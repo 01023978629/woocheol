@@ -4,6 +4,7 @@
 import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { DEFAULT_ALERTS, cleanAlerts } from './alerts.js';
 import { VERDICT_SCHEMA } from './verdict.js';
 import { clamp } from './util.js';
 
@@ -20,6 +21,7 @@ export const DEFAULT_SETTINGS = {
   retryWaitSec: 20,
   turnTimeoutMin: 60,
   theme: 'dark',
+  alerts: DEFAULT_ALERTS,
 };
 
 function text(value, max, fallback = '') {
@@ -43,6 +45,7 @@ export function cleanSettings(input, base = DEFAULT_SETTINGS) {
     retryWaitSec: clamp(src.retryWaitSec, 0, 600, base.retryWaitSec),
     turnTimeoutMin: clamp(src.turnTimeoutMin, 1, 720, base.turnTimeoutMin),
     theme: src.theme === 'light' || src.theme === 'dark' ? src.theme : base.theme,
+    alerts: cleanAlerts(src.alerts, base.alerts || DEFAULT_ALERTS),
   };
 }
 
@@ -69,7 +72,9 @@ export function cleanLoop(input, base = {}) {
 
 export function createStore(dir = process.env.LOOP_AI_HOME || join(homedir(), '.loop-ai')) {
   const runsDir = join(dir, 'runs');
+  const changesDir = join(dir, 'changes');
   mkdirSync(runsDir, { recursive: true });
+  mkdirSync(changesDir, { recursive: true });
 
   const file = (name) => join(dir, name);
 
@@ -82,10 +87,10 @@ export function createStore(dir = process.env.LOOP_AI_HOME || join(homedir(), '.
   }
 
   let seq = 0;
-  function write(name, value) {
+  function write(name, value, pretty = true) {
     seq += 1;
     const tmp = `${file(name)}.${process.pid}.${seq}.tmp`;
-    writeFileSync(tmp, JSON.stringify(value, null, 2), 'utf8');
+    writeFileSync(tmp, pretty ? JSON.stringify(value, null, 2) : JSON.stringify(value), 'utf8');
     renameSync(tmp, file(name));
   }
 
@@ -133,6 +138,18 @@ export function createStore(dir = process.env.LOOP_AI_HOME || join(homedir(), '.
       write('usage.json', usage);
     },
 
+    /** Alerts already raised, newest first, and the time up to which the person has seen them. */
+    getAlerts() {
+      const a = read('alerts.json', {});
+      return {
+        items: Array.isArray(a.items) ? a.items.filter((item) => item && typeof item.showAt === 'string') : [],
+        seenAt: typeof a.seenAt === 'string' ? a.seenAt : '',
+      };
+    },
+    saveAlerts(alerts) {
+      write('alerts.json', alerts);
+    },
+
     saveRun(run) {
       write(join('runs', `${run.id}.json`), run);
     },
@@ -153,6 +170,17 @@ export function createStore(dir = process.env.LOOP_AI_HOME || join(homedir(), '.
     deleteRun(id) {
       if (!/^[A-Za-z0-9-]+$/.test(String(id))) return;
       rmSync(file(join('runs', `${id}.json`)), { force: true });
+      rmSync(file(join('changes', `${id}.json`)), { force: true });
+    },
+
+    /** What 1번 changed in each round of a run, kept apart from the run record because it can be large. */
+    saveChanges(id, data) {
+      if (!/^[A-Za-z0-9-]+$/.test(String(id))) return;
+      write(join('changes', `${id}.json`), data, false);
+    },
+    getChanges(id) {
+      if (!/^[A-Za-z0-9-]+$/.test(String(id))) return null;
+      return read(join('changes', `${id}.json`), null);
     },
   };
 }

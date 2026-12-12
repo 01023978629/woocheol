@@ -1,12 +1,10 @@
 // Whole runs through the manager: in practice mode, and through the real T3 driver against the stand-in command.
 
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { createManager, snapshotFiles } from '../src/manager.js';
+import { createManager } from '../src/manager.js';
 import { createStore } from '../src/store.js';
 import { createT3Driver } from '../src/t3.js';
 import { FAST, practiceManager, tempDir, until, untilEnded } from './helpers.js';
@@ -271,30 +269,4 @@ test('real driver: a T3 Code that is off stops the run with words that say so', 
   const checked = await manager.check(project);
   assert.equal(checked.command, true);
   assert.equal(checked.server, false);
-});
-
-test('changed files are read from git without changing anything', async (t) => {
-  const dir = tempDir(t, 'git-');
-  const git = (...args) => execFileSync('git', ['-C', dir, ...args], { stdio: 'pipe' });
-  try {
-    git('init', '-q');
-  } catch {
-    t.skip('git is not available here');
-    return;
-  }
-  git('config', 'user.email', 'test@example.invalid');
-  git('config', 'user.name', 'test');
-  writeFileSync(join(dir, 'a.txt'), 'one\ntwo\n');
-  git('add', '.');
-  git('commit', '-q', '-m', 'first');
-  writeFileSync(join(dir, 'a.txt'), 'one\nthree\nfour\n');
-  writeFileSync(join(dir, 'new file.txt'), 'x\n');
-
-  const snap = await snapshotFiles(dir);
-  assert.equal(snap.total, 2);
-  const changed = snap.files.find((f) => f.path === 'a.txt');
-  assert.equal(changed.added, 2);
-  assert.equal(changed.removed, 1);
-  assert.ok(snap.files.some((f) => f.path === 'new file.txt'));
-  assert.equal(await snapshotFiles(tempDir(t, 'plain-')), null, 'a folder that is not a git folder gives nothing');
 });
