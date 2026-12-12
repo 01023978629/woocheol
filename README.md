@@ -2,6 +2,10 @@
 
 T3 Code에서 1번 Claude가 만들고 2번 Codex가 검토하는 일을, 통과할 때까지 되풀이하는 "루프 AI"의 화면 시안입니다.
 
+## 화면 보기
+
+https://01023978629.github.io/woocheol/ 에서 화면 목록이 열립니다.
+
 ## 들어 있는 것
 
 - `docs/index.html`: 화면 목록
