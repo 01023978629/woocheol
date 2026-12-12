@@ -1,0 +1,17 @@
+{
+  "name": "t3-loop-ai",
+  "version": "0.1.0",
+  "description": "T3 Code에서 1번 Claude가 만들고 2번 Codex가 검토하는 일을 통과할 때까지 되풀이하는 루프 AI",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "loop-ai": "bin/loop-ai.js"
+  },
+  "scripts": {
+    "start": "node bin/loop-ai.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

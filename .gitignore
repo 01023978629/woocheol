@@ -1,0 +1,4 @@
+node_modules/
+.loop-ai/
+*.log
+.DS_Store
